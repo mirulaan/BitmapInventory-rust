@@ -3,6 +3,12 @@ set -e
 
 export APP_BASE_PATH="${APP_BASE_PATH:-/app}"
 
+if [ "$(id -u)" = "0" ]; then
+    mkdir -p "${APP_BASE_PATH}/storage/app/public/products" "${APP_BASE_PATH}/database"
+    chown -R appuser:appuser "${APP_BASE_PATH}/storage" "${APP_BASE_PATH}/database"
+    exec su-exec appuser "$0" "$@"
+fi
+
 mkdir -p "${APP_BASE_PATH}/storage/app/public/products"
 
 if [ -z "${APP_KEY:-}" ]; then

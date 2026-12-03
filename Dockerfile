@@ -19,7 +19,7 @@ RUN cargo build --release --locked
 
 # Stage 4: Minimal Non-Root Production Runtime
 FROM alpine:3.21 AS production
-RUN apk add --no-cache curl ca-certificates tzdata \
+RUN apk add --no-cache curl ca-certificates tzdata su-exec \
     && addgroup -g 1000 appuser \
     && adduser -u 1000 -G appuser -s /bin/sh -D appuser
 WORKDIR /app
@@ -30,7 +30,6 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh \
     && mkdir -p /app/storage/app/public/products /app/database \
     && chown -R appuser:appuser /app/storage /app/database
-USER appuser
 EXPOSE 8626
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://127.0.0.1:${PORT:-8626}/up || exit 1
