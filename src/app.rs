@@ -92,23 +92,38 @@ pub fn build_production_builder(
     let app_env = std::env::var("APP_ENV").unwrap_or_else(|_| "production".to_string());
     let app_url = std::env::var("APP_URL").unwrap_or_else(|_| "http://localhost:8000".to_string());
     let session_driver = std::env::var("SESSION_DRIVER").unwrap_or_else(|_| "cookie".to_string());
-    let mut trusted_hosts = vec!["127.0.0.1".to_string(), "localhost".to_string()];
-    if let Some(host_port) = app_url.split("://").nth(1) {
-        let host = host_port
-            .split('/')
-            .next()
-            .unwrap_or("")
-            .split(':')
-            .next()
-            .unwrap_or("");
-        if !host.is_empty() && !trusted_hosts.iter().any(|h| h == host) {
-            trusted_hosts.push(host.to_string());
+    let mut trusted_hosts: Vec<String> = Vec::new();
+    if let Ok(extra) = std::env::var("TRUSTED_HOSTS") {
+        let trimmed = extra.trim();
+        if !trimmed.is_empty() && trimmed != "*" {
+            trusted_hosts.extend(
+                trimmed
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(ToString::to_string),
+            );
+            if let Some(host_port) = app_url.split("://").nth(1) {
+                let host = host_port
+                    .split('/')
+                    .next()
+                    .unwrap_or("")
+                    .split(':')
+                    .next()
+                    .unwrap_or("");
+                if !host.is_empty() && !trusted_hosts.iter().any(|h| h == host) {
+                    trusted_hosts.push(host.to_string());
+                }
+            }
+            for local in ["127.0.0.1", "localhost"] {
+                if !trusted_hosts.iter().any(|h| h == local) {
+                    trusted_hosts.push(local.to_string());
+                }
+            }
         }
     }
-    if let Ok(extra) = std::env::var("TRUSTED_HOSTS") {
-        for h in extra.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            trusted_hosts.push(h.to_string());
-        }
+    if trusted_hosts.is_empty() {
+        trusted_hosts.push("*".to_string());
     }
 
     laravel::Application::configure()
