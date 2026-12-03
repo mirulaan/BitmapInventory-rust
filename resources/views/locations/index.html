@@ -1,0 +1,85 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="space-y-6">
+    {% set nav_title = "Locations & Sites" %}
+    {% set nav_description = "Manage warehouse branches, storage racks, and external deployment sites." %}
+    {% include "settings/_nav.html" %}
+
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <form method="GET" action="{{ route('settings.locations.index') }}" class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-2xs flex flex-col sm:flex-row gap-3 items-center flex-1">
+            <input type="text" name="search" value="{{ filters.search or '' }}" placeholder="Search rack name, floor, or site..." class="flex-1 w-full rounded-xl border border-slate-200 px-3.5 py-1.5 text-xs sm:text-sm text-slate-900">
+            <select name="type" onchange="this.form.submit()" class="w-full sm:w-44 rounded-xl border border-slate-200 px-3 py-1.5 text-xs sm:text-sm text-slate-900">
+                <option value="">All Types</option>
+                <option value="internal" {{ 'selected' if filters.type == 'internal' else '' }}>Internal Warehouse</option>
+                <option value="client_site" {{ 'selected' if filters.type == 'client_site' else '' }}>Client Site</option>
+            </select>
+            <select name="branch" onchange="this.form.submit()" class="w-full sm:w-36 rounded-xl border border-slate-200 px-3 py-1.5 text-xs sm:text-sm text-slate-900">
+                <option value="">All Branches</option>
+                <option value="KL" {{ 'selected' if filters.branch == 'KL' else '' }}>KL</option>
+                <option value="Penang" {{ 'selected' if filters.branch == 'Penang' else '' }}>Penang</option>
+            </select>
+            <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-slate-800 cursor-pointer">Filter</button>
+            {% if filters.search or filters.type or filters.branch %}
+            <a href="{{ route('settings.locations.index') }}" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Clear</a>
+            {% endif %}
+        </form>
+
+        {% if ctx.auth_user and ctx.auth_user.can_warehouse %}
+        <a href="{{ route('settings.locations.create') }}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 shrink-0">
+            + Add Location
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50/75">
+                    <tr>
+                        <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Location Identifier</th>
+                        <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Facility Type</th>
+                        <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Branch / Floor</th>
+                        <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">Active Units</th>
+                        <th class="py-3.5 pl-3 pr-6 text-right text-xs font-bold text-slate-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for loc in locations %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-4 pl-6 pr-3 whitespace-nowrap">
+                            <div class="font-bold text-sm text-slate-900">{{ loc.name }}</div>
+                            <div class="font-mono text-xs text-slate-400 mt-0.5">{{ loc.full_path }}</div>
+                        </td>
+                        <td class="py-4 px-4 whitespace-nowrap text-xs">
+                            {% if loc.type == "internal" %}
+                            <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 border border-blue-200/80">Internal Warehouse</span>
+                            {% else %}
+                            <span class="inline-flex items-center rounded-full bg-purple-50 px-2.5 py-1 text-xs font-bold text-purple-700 border border-purple-200/80">Client Site</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-4 whitespace-nowrap text-xs text-slate-600">
+                            {% if loc.type == "internal" %}{{ loc.branch or "-" }} / {{ loc.floor or "-" }}{% else %}External Site{% endif %}
+                        </td>
+                        <td class="py-4 px-4 whitespace-nowrap text-center">
+                            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">{{ loc.active_items_count }}</span>
+                        </td>
+                        <td class="py-4 pl-3 pr-6 text-right whitespace-nowrap text-xs font-medium">
+                            {% if ctx.auth_user and ctx.auth_user.can_warehouse %}
+                            <a href="{{ route('settings.locations.edit', loc.id) }}" class="rounded-xl bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 mr-1">Edit</a>
+                            <form action="{{ route('settings.locations.destroy_post', loc.id) }}" method="POST" class="inline-block" onsubmit="return confirm('Delete location {{ loc.name }}?');">
+                                {{ csrf_field() }}
+                                <button type="submit" class="rounded-xl bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 border border-rose-200/80 hover:bg-rose-100 cursor-pointer">Delete</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="py-12 text-center text-sm text-slate-400">No locations found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

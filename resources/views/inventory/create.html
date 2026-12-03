@@ -1,0 +1,70 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6 pb-12">
+    <div>
+        <a href="{{ route('inventory.index') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">&larr; Inventory Assets</a>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Receive Hardware (Stock In)</h1>
+    </div>
+
+    <form method="POST" action="{{ route('inventory.store') }}" class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        {{ csrf_field() }}
+        <div class="p-6 sm:p-8 space-y-5">
+            <div>
+                <label for="product_id" class="block text-xs font-bold text-slate-700 uppercase mb-2">Product Model <span class="text-rose-500">*</span></label>
+                <select name="product_id" id="product_id" required onchange="toggleTrackingMode()" class="searchable-select block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                    <option value="">-- Select Product --</option>
+                    {% for p in products %}
+                    <option value="{{ p.id }}" data-tracking="{{ p.tracking_type }}">{{ p.name }} ({{ p.sku }}){% if p.tracking_type == 'bulk' %} [Bulk]{% endif %}</option>
+                    {% endfor %}
+                </select>
+                {% if error("product_id") %}<p class="mt-1 text-xs text-rose-600">{{ error("product_id") }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="location_id" class="block text-xs font-bold text-slate-700 uppercase mb-2">Warehouse Location <span class="text-rose-500">*</span></label>
+                <select name="location_id" id="location_id" required class="searchable-select block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}">{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div id="serial_section">
+                <label for="serial_numbers" class="block text-xs font-bold text-slate-700 uppercase mb-2">Serial Numbers (One per line or comma-separated)</label>
+                <textarea name="serial_numbers" id="serial_numbers" rows="4" placeholder="SN-001&#10;SN-002" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono text-slate-900">{{ old('serial_numbers', '') }}</textarea>
+                {% if error("serial_numbers") %}<p class="mt-1 text-xs text-rose-600">{{ error("serial_numbers") }}</p>{% endif %}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div id="bulk_qty_section">
+                    <label for="quantity" class="block text-xs font-bold text-slate-700 uppercase mb-2">Bulk Quantity <span class="text-rose-500">*</span></label>
+                    <input type="number" min="1" name="quantity" id="quantity" value="{{ old('quantity', 1) }}" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                    {% if error("quantity") %}<p class="mt-1 text-xs text-rose-600">{{ error("quantity") }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="unit_cost" class="block text-xs font-bold text-slate-700 uppercase mb-2">Unit Cost (RM)</label>
+                    <input type="number" step="0.01" min="0" name="unit_cost" id="unit_cost" value="{{ old('unit_cost', '') }}" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                </div>
+                <div>
+                    <label for="batch_no" class="block text-xs font-bold text-slate-700 uppercase mb-2">Batch / Lot No.</label>
+                    <input type="text" name="batch_no" id="batch_no" value="{{ old('batch_no', '') }}" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:px-8 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+            <a href="{{ route('inventory.index') }}" class="rounded-xl bg-white border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</a>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 cursor-pointer">Register Hardware Stock</button>
+        </div>
+    </form>
+</div>
+<script>
+function toggleTrackingMode() {
+    var sel = document.getElementById('product_id');
+    var opt = sel && sel.options[sel.selectedIndex];
+    var isBulk = opt && opt.getAttribute('data-tracking') === 'bulk';
+    var serialSec = document.getElementById('serial_section');
+    var bulkSec = document.getElementById('bulk_qty_section');
+    if (serialSec) serialSec.classList.toggle('hidden', isBulk);
+    if (bulkSec) bulkSec.classList.toggle('hidden', !isBulk);
+}
+document.addEventListener('DOMContentLoaded', toggleTrackingMode);
+</script>
+{% endblock %}

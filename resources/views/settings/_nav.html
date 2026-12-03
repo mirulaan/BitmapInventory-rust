@@ -1,0 +1,20 @@
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
+    <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg">
+            System Settings
+        </span>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">{{ nav_title or "Configuration" }}</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">{{ nav_description or "Configure infrastructure, entities, and taxonomy rules." }}</p>
+    </div>
+
+    <div class="flex items-center gap-1.5 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/80 shrink-0 overflow-x-auto max-w-full">
+        <a href="{{ route('settings.categories.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap transition-all {{ 'bg-white text-indigo-700 shadow-2xs' if route_is(ctx.current_route, 'settings.categories.*') else 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">Categories</a>
+        <a href="{{ route('settings.brands.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap transition-all {{ 'bg-white text-indigo-700 shadow-2xs' if route_is(ctx.current_route, 'settings.brands.*') else 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">Brands</a>
+        <a href="{{ route('settings.locations.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap transition-all {{ 'bg-white text-indigo-700 shadow-2xs' if route_is(ctx.current_route, 'settings.locations.*') else 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">Locations & Sites</a>
+        <a href="{{ route('settings.clients.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap transition-all {{ 'bg-white text-indigo-700 shadow-2xs' if route_is(ctx.current_route, 'settings.clients.*') else 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">Client Accounts</a>
+        <a href="{{ route('settings.suppliers.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap transition-all {{ 'bg-white text-indigo-700 shadow-2xs' if route_is(ctx.current_route, 'settings.suppliers.*') else 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">Suppliers</a>
+        {% if ctx.auth_user and ctx.auth_user.is_admin %}
+        <a href="{{ route('settings.users.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap transition-all {{ 'bg-white text-indigo-700 shadow-2xs' if route_is(ctx.current_route, 'settings.users.*') else 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}">User Accounts</a>
+        {% endif %}
+    </div>
+</div>

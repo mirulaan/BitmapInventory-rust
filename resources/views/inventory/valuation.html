@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="space-y-6 pb-12">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inventory Valuation & COGS</h1>
+            <p class="mt-1 text-sm text-slate-500">FIFO, LIFO, Weighted Average cost accounting, and COGS breakdown.</p>
+        </div>
+        <a href="{{ route('valuation.export') }}" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800">Export CSV</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
+            <p class="text-xs font-bold uppercase text-slate-400">Weighted Avg Valuation</p>
+            <p class="text-2xl font-black text-slate-900 mt-1">RM {{ report.total_weighted_avg | number_format(2) }}</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
+            <p class="text-xs font-bold uppercase text-blue-600">FIFO Valuation</p>
+            <p class="text-2xl font-black text-blue-700 mt-1">RM {{ report.total_fifo | number_format(2) }}</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
+            <p class="text-xs font-bold uppercase text-amber-600">LIFO Valuation</p>
+            <p class="text-2xl font-black text-amber-700 mt-1">RM {{ report.total_lifo | number_format(2) }}</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5">
+            <p class="text-xs font-bold uppercase text-emerald-600">Total COGS</p>
+            <p class="text-2xl font-black text-emerald-700 mt-1">RM {{ report.total_cogs | number_format(2) }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50/75">
+                    <tr>
+                        <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Product</th>
+                        <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">In Stock</th>
+                        <th class="py-3.5 px-4 text-right text-xs font-bold text-slate-500 uppercase">Weighted Avg (RM)</th>
+                        <th class="py-3.5 px-4 text-right text-xs font-bold text-slate-500 uppercase">FIFO (RM)</th>
+                        <th class="py-3.5 pl-3 pr-6 text-right text-xs font-bold text-slate-500 uppercase">COGS (RM)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for row in report.rows %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3.5 pl-6 pr-3">
+                            <div class="font-bold text-sm text-slate-900">{{ row.name }}</div>
+                            <div class="font-mono text-xs text-slate-500">{{ row.sku }}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-center text-sm font-semibold">{{ row.in_stock_count }}</td>
+                        <td class="py-3.5 px-4 text-right text-sm font-bold text-slate-900">RM {{ row.weighted_avg_valuation | number_format(2) }}</td>
+                        <td class="py-3.5 px-4 text-right text-sm text-slate-700">RM {{ row.fifo_valuation | number_format(2) }}</td>
+                        <td class="py-3.5 pl-3 pr-6 text-right text-sm text-slate-600">RM {{ row.cogs | number_format(2) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="py-12 text-center text-sm text-slate-400">No valuation data available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

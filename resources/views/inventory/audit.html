@@ -1,0 +1,53 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="space-y-6 pb-12">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Audit & Ledger Trail</h1>
+            <p class="mt-1 text-sm text-slate-500">Immutable transaction history across all hardware movements.</p>
+        </div>
+        <a href="{{ route('audit.export') }}" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800">Export CSV</a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-slate-400">Total</p><p class="text-2xl font-black text-slate-900">{{ total_transactions }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-blue-600">Stock In</p><p class="text-2xl font-black text-blue-700">{{ stock_in_count }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-amber-600">Loans Out</p><p class="text-2xl font-black text-amber-700">{{ loan_out_count }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-teal-600">Returns</p><p class="text-2xl font-black text-teal-700">{{ returns_count }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-emerald-600">Sales</p><p class="text-2xl font-black text-emerald-700">{{ sales_count }}</p></div>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead class="bg-slate-50/75">
+                    <tr>
+                        <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Event</th>
+                        <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Product / Serial</th>
+                        <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Destination / Client</th>
+                        <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">PIC / User</th>
+                        <th class="py-3.5 pl-3 pr-6 text-right text-xs font-bold text-slate-500 uppercase">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for tx in transactions %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3.5 pl-6 pr-3 text-xs font-bold text-slate-700">{{ tx.transaction_type | replace("_", " ") | title }}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-sm font-semibold text-slate-900">{{ tx.product_name or "-" }}</div>
+                            <div class="font-mono text-xs text-slate-500">{{ tx.serial_number or ("Qty: " ~ tx.quantity) }}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-700">{{ tx.client_name or tx.to_location_name or tx.reference_number or "-" }}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600">{{ tx.person_in_charge or tx.user_name or "System" }}</td>
+                        <td class="py-3.5 pl-3 pr-6 text-right text-xs text-slate-400">{{ tx.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="py-12 text-center text-sm text-slate-400">No audit transactions recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

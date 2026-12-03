@@ -1,0 +1,55 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6 pb-12">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <a href="{{ route('stock-counts.index') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">&larr; Cycle Counts</a>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1 font-mono">{{ stock_count.count_number }}</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Status: <span class="font-bold uppercase">{{ stock_count.status | replace("_", " ") }}</span></p>
+        </div>
+        {% if ctx.auth_user and ctx.auth_user.can_warehouse and stock_count.status == "in_progress" %}
+        <form method="POST" action="{{ route('stock-counts.reconcile', stock_count.id) }}" onsubmit="return confirm('Reconcile and close this stock count session?');">
+            {{ csrf_field() }}
+            <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 cursor-pointer">Complete & Reconcile</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-emerald-600">Matched</p><p class="text-2xl font-black text-emerald-700">{{ matched_count }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-rose-600">Missing</p><p class="text-2xl font-black text-rose-700">{{ missing_count }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-amber-600">Misplaced</p><p class="text-2xl font-black text-amber-700">{{ misplaced_count }}</p></div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4"><p class="text-xs font-bold uppercase text-indigo-600">Surplus</p><p class="text-2xl font-black text-indigo-700">{{ surplus_count }}</p></div>
+    </div>
+
+    {% if ctx.auth_user and ctx.auth_user.can_warehouse and stock_count.status == "in_progress" %}
+    <form method="POST" action="{{ route('stock-counts.scan', stock_count.id) }}" class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex gap-3">
+        {{ csrf_field() }}
+        <input type="text" name="serial_number" autofocus required placeholder="Scan or enter hardware serial number..." class="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-mono text-slate-900">
+        <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 cursor-pointer">Scan Serial</button>
+    </form>
+    {% endif %}
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-100">
+            <thead class="bg-slate-50/75">
+                <tr>
+                    <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Serial Number</th>
+                    <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Status</th>
+                    <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Reconciled</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+                {% for item in stock_count.items %}
+                <tr>
+                    <td class="py-3.5 pl-6 pr-3 font-mono text-sm text-slate-900">{{ item.scanned_serial_number or ("Item #" ~ item.inventory_item_id) }}</td>
+                    <td class="py-3.5 px-4 text-xs font-bold uppercase">{{ item.status }}</td>
+                    <td class="py-3.5 px-4 text-xs">{{ "Yes" if item.reconciled else "No" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -4,28 +4,15 @@ services:
   app:
     environment:
       APP_ENV: local
-      APP_DEBUG: "true"
       RUN_MIGRATIONS: "true"
-      SKIP_OPTIMIZATION: "true"
+      RUST_LOG: "debug,bitmap_inventory=debug"
     volumes:
-      - .:/var/www/html
-      - app_storage:/var/www/html/storage
+      - .:/app
+      - app_storage:/app/storage
+      - cargo_target:/app/target
     ports:
-      - "${APP_PORT:-8000}:80"
+      - "${APP_PORT:-8626}:8626"
       - "5173:5173"
 
-  queue:
-    volumes:
-      - .:/var/www/html
-      - app_storage:/var/www/html/storage
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-
-  scheduler:
-    volumes:
-      - .:/var/www/html
-      - app_storage:/var/www/html/storage
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
+volumes:
+  cargo_target:

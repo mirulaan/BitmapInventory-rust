@@ -4,104 +4,44 @@ services:
       context: .
       dockerfile: Dockerfile
     image: bitmap-inventory:latest
+    pull_policy: build
     container_name: bitmap_inventory_app
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-8000}:80"
+      - "${APP_PORT:-8626}:8626"
     environment:
       APP_NAME: "${APP_NAME:-BitmapInventory}"
       APP_ENV: "${APP_ENV:-production}"
       APP_KEY: "${APP_KEY:-}"
-      APP_DEBUG: "${APP_DEBUG:-false}"
-      APP_URL: "${APP_URL:-http://localhost:8000}"
+      APP_URL: "${APP_URL:-http://localhost:8626}"
+      APP_BASE_PATH: /app
+      PORT: "8626"
+      RUST_LOG: "${RUST_LOG:-info,bitmap_inventory=info}"
       DB_CONNECTION: "${DB_CONNECTION:-pgsql}"
-      DB_HOST: "${DB_HOST:-192.168.100.4}"
+      DB_HOST: "${DB_HOST:?DB_HOST is required}"
       DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:-mydb}"
+      DB_DATABASE: "${DB_DATABASE:-bitmap_inventory}"
       DB_USERNAME: "${DB_USERNAME:-postgres}"
-      DB_PASSWORD: "${DB_PASSWORD:-Abitabit9898}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
       SESSION_DRIVER: "${SESSION_DRIVER:-redis}"
-      SESSION_LIFETIME: 120
       CACHE_STORE: "${CACHE_STORE:-redis}"
-      QUEUE_CONNECTION: "${QUEUE_CONNECTION:-redis}"
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-true}"
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-false}"
       SEED_DATABASE: "${SEED_DATABASE:-false}"
     volumes:
-      - app_storage:/var/www/html/storage
+      - app_storage:/app/storage
     depends_on:
       redis:
         condition: service_healthy
     networks:
       - bitmap_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1/up"]
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8626/up"]
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 20s
-
-  queue:
-    image: bitmap-inventory:latest
-    container_name: bitmap_inventory_queue
-    restart: unless-stopped
-    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90"]
-    environment:
-      APP_NAME: "${APP_NAME:-BitmapInventory}"
-      APP_ENV: "${APP_ENV:-production}"
-      APP_KEY: "${APP_KEY:-}"
-      APP_DEBUG: "${APP_DEBUG:-false}"
-      DB_CONNECTION: "${DB_CONNECTION:-pgsql}"
-      DB_HOST: "${DB_HOST:-192.168.100.4}"
-      DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:-mydb}"
-      DB_USERNAME: "${DB_USERNAME:-postgres}"
-      DB_PASSWORD: "${DB_PASSWORD:-Abitabit9898}"
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      QUEUE_CONNECTION: "${QUEUE_CONNECTION:-redis}"
-      CACHE_STORE: "${CACHE_STORE:-redis}"
-    volumes:
-      - app_storage:/var/www/html/storage
-    depends_on:
-      app:
-        condition: service_started
-      redis:
-        condition: service_healthy
-    healthcheck:
-      disable: true
-    networks:
-      - bitmap_network
-
-  scheduler:
-    image: bitmap-inventory:latest
-    container_name: bitmap_inventory_scheduler
-    restart: unless-stopped
-    command: ["php", "artisan", "schedule:work"]
-    environment:
-      APP_NAME: "${APP_NAME:-BitmapInventory}"
-      APP_ENV: "${APP_ENV:-production}"
-      APP_KEY: "${APP_KEY:-}"
-      APP_DEBUG: "${APP_DEBUG:-false}"
-      DB_CONNECTION: "${DB_CONNECTION:-pgsql}"
-      DB_HOST: "${DB_HOST:-192.168.100.4}"
-      DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:-mydb}"
-      DB_USERNAME: "${DB_USERNAME:-postgres}"
-      DB_PASSWORD: "${DB_PASSWORD:-Abitabit9898}"
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      CACHE_STORE: "${CACHE_STORE:-redis}"
-    volumes:
-      - app_storage:/var/www/html/storage
-    depends_on:
-      app:
-        condition: service_started
-    healthcheck:
-      disable: true
-    networks:
-      - bitmap_network
+      start_period: 10s
 
   redis:
     image: redis:7-alpine
@@ -118,13 +58,10 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
-      start_period: 5s
 
 volumes:
-  redis_data:
-    driver: local
   app_storage:
-    driver: local
+  redis_data:
 
 networks:
   bitmap_network:

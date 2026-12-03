@@ -1,64 +1,34 @@
 #!/bin/sh
 set -e
 
-# Ensure storage and cache directories exist and have proper permissions
-mkdir -p /var/www/html/storage/framework/cache/data \
-         /var/www/html/storage/framework/sessions \
-         /var/www/html/storage/framework/views \
-         /var/www/html/storage/logs \
-         /var/www/html/bootstrap/cache
+export APP_BASE_PATH="${APP_BASE_PATH:-/app}"
 
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
-chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+mkdir -p "${APP_BASE_PATH}/storage/app/public/products"
 
-# Create public storage symlink if not already linked
-if [ ! -L /var/www/html/public/storage ]; then
-    php artisan storage:link --no-interaction || true
-fi
-
-# SQLite support: ensure database file and directory permissions exist
-if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
-    mkdir -p /var/www/html/database
-    if [ ! -f /var/www/html/database/database.sqlite ]; then
-        touch /var/www/html/database/database.sqlite
+if [ -z "${APP_KEY:-}" ]; then
+    KEY_FILE="${APP_BASE_PATH}/storage/.app_key"
+    if [ -s "$KEY_FILE" ]; then
+        export APP_KEY="$(cat "$KEY_FILE")"
+    else
+        export APP_KEY="base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+        printf '%s\n' "$APP_KEY" > "$KEY_FILE"
     fi
-    chown -R www-data:www-data /var/www/html/database
-    chmod 775 /var/www/html/database
-    chmod 664 /var/www/html/database/database.sqlite
 fi
 
-# Support dynamic port binding (e.g., Cloud Run, Heroku, Railway)
-if [ -n "$PORT" ] && [ "$PORT" != "80" ]; then
-    sed -i "s/listen 80 default_server;/listen ${PORT} default_server;/g" /etc/nginx/http.d/default.conf
-    sed -i "s/listen \[::\]:80 default_server;/listen [::]:${PORT} default_server;/g" /etc/nginx/http.d/default.conf
+if [ -z "${DATABASE_URL:-}" ]; then
+    if [ "${DB_CONNECTION:-pgsql}" = "sqlite" ]; then
+        mkdir -p "${APP_BASE_PATH}/database"
+        DB_FILE="${DB_DATABASE:-${APP_BASE_PATH}/database/database.sqlite}"
+        [ -f "$DB_FILE" ] || touch "$DB_FILE"
+        export DATABASE_URL="sqlite://${DB_FILE}?mode=rwc"
+    else
+        export DATABASE_URL="postgres://${DB_USERNAME:-postgres}:${DB_PASSWORD:-}@${DB_HOST:-127.0.0.1}:${DB_PORT:-5432}/${DB_DATABASE:-mydb}"
+    fi
 fi
 
-# Auto-generate APP_KEY if missing
-if [ -z "$APP_KEY" ]; then
-    echo "Notice: APP_KEY not set. Auto-generating application key..."
-    php artisan key:generate --no-interaction --force || true
-fi
-
-# Run database migrations if enabled
-if [ "${RUN_MIGRATIONS:-false}" = "true" ] || [ "${AUTO_MIGRATE:-false}" = "true" ]; then
+if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     echo "Running database migrations..."
-    php artisan migrate --force --no-interaction
+    /usr/local/bin/bitmap-inventory migrate --force --no-interaction
 fi
 
-# Seed database if requested
-if [ "${SEED_DATABASE:-false}" = "true" ]; then
-    echo "Seeding database..."
-    php artisan db:seed --force --no-interaction
-fi
-
-# Optimize Laravel cache in production unless explicitly skipped
-if [ "${APP_ENV:-production}" = "production" ] && [ "${SKIP_OPTIMIZATION:-false}" != "true" ]; then
-    echo "Optimizing configuration, routes, and views..."
-    php artisan config:cache || true
-    php artisan route:cache || true
-    php artisan view:cache || true
-    php artisan event:cache || true
-fi
-
-# Execute the given command or default to supervisord
 exec "$@"

@@ -1,0 +1,69 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6 pb-12">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <a href="{{ route('purchase-orders.index') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">&larr; Purchase Orders</a>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1 font-mono">{{ purchase_order.po_number }}</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Status: <span class="font-bold uppercase text-slate-800">{{ purchase_order.status }}</span> &middot; Total: RM {{ purchase_order.total_amount }}</p>
+        </div>
+        {% if ctx.auth_user and ctx.auth_user.can_warehouse and purchase_order.status == "draft" %}
+        <form method="POST" action="{{ route('purchase-orders.status', purchase_order.id) }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="status" value="ordered">
+            <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 cursor-pointer">Mark as Ordered</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-100">
+            <thead class="bg-slate-50/75">
+                <tr>
+                    <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Product ID</th>
+                    <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">Ordered</th>
+                    <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">Received</th>
+                    <th class="py-3.5 px-4 text-right text-xs font-bold text-slate-500 uppercase">Unit Cost</th>
+                    <th class="py-3.5 pl-3 pr-6 text-right text-xs font-bold text-slate-500 uppercase">Line Total</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+                {% for item in purchase_order.items %}
+                <tr>
+                    <td class="py-3.5 pl-6 pr-3 text-sm font-semibold text-slate-900">Product #{{ item.product_id }}</td>
+                    <td class="py-3.5 px-4 text-center text-sm">{{ item.quantity_ordered }}</td>
+                    <td class="py-3.5 px-4 text-center text-sm">{{ item.quantity_received }}</td>
+                    <td class="py-3.5 px-4 text-right text-sm">RM {{ item.unit_cost }}</td>
+                    <td class="py-3.5 pl-3 pr-6 text-right text-sm font-bold">RM {{ item.total_cost }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if ctx.auth_user and ctx.auth_user.can_warehouse and purchase_order.status != "received" and purchase_order.status != "cancelled" %}
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6">
+        <h2 class="text-sm font-bold text-slate-900 mb-4">Receive Shipment into Warehouse</h2>
+        <form method="POST" action="{{ route('purchase-orders.receive', purchase_order.id) }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            {{ csrf_field() }}
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Destination Location <span class="text-rose-500">*</span></label>
+                <select name="location_id" required class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}">{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Batch / Lot No.</label>
+                <input type="text" name="batch_no" placeholder="e.g. LOT-2026-01" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+            </div>
+            <div>
+                <button type="submit" class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 cursor-pointer">Receive & Stock In</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

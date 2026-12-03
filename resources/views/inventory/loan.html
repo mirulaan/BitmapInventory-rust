@@ -1,0 +1,55 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6 pb-12">
+    <div>
+        <a href="{{ route('inventory.product', item.product_id) }}" class="text-xs font-bold text-indigo-600">&larr; Back to Units</a>
+        <h1 class="text-2xl font-bold text-slate-900 mt-1">Dispatch PoC Loan</h1>
+        <p class="text-sm text-slate-500 font-mono">S/N: {{ item.serial_number or ("Item #" ~ item.id) }}</p>
+    </div>
+
+    <form method="POST" action="{{ route('inventory.loan.post', item.id) }}" class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        {{ csrf_field() }}
+        <div class="p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Client Account <span class="text-rose-500">*</span></label>
+                    <select name="client_id" required class="searchable-select block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                        {% for c in clients %}<option value="{{ c.id }}">{{ c.company_name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Destination Site <span class="text-rose-500">*</span></label>
+                    <select name="location_id" required class="searchable-select block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                        {% for loc in locations %}<option value="{{ loc.id }}">{{ loc.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Person In Charge <span class="text-rose-500">*</span></label>
+                    <input type="text" name="person_in_charge" required class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Loan Form No. <span class="text-rose-500">*</span></label>
+                    <input type="text" name="loan_form_no" required placeholder="e.g. LF-2026-01" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Start Date <span class="text-rose-500">*</span></label>
+                    <input type="date" name="loan_start_date" required class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">End Date <span class="text-rose-500">*</span></label>
+                    <input type="date" name="loan_end_date" required class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Notes</label>
+                <textarea name="notes" rows="2" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"></textarea>
+            </div>
+        </div>
+        <div class="p-4 bg-slate-50/80 border-t border-slate-100 flex justify-between">
+            <a href="{{ route('inventory.product', item.product_id) }}" class="rounded-xl bg-white border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</a>
+            <button type="submit" class="rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-amber-500 cursor-pointer">Confirm Loan Dispatch</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

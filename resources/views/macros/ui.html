@@ -1,0 +1,78 @@
+{% macro status_badge(status) %}
+{% if status == "in_stock" %}
+    {% set classes = "bg-emerald-50 text-emerald-700 ring-emerald-600/20" %}
+    {% set label = "In Stock" %}
+{% elif status == "on_loan" %}
+    {% set classes = "bg-blue-50 text-blue-700 ring-blue-700/10" %}
+    {% set label = "On Loan" %}
+{% elif status == "sold" %}
+    {% set classes = "bg-slate-100 text-slate-700 ring-slate-500/10" %}
+    {% set label = "Sold" %}
+{% elif status == "reserved" %}
+    {% set classes = "bg-purple-50 text-purple-700 ring-purple-600/20" %}
+    {% set label = "Reserved" %}
+{% elif status == "rma_defective" %}
+    {% set classes = "bg-rose-50 text-rose-700 ring-rose-600/20" %}
+    {% set label = "RMA / Repair" %}
+{% elif status == "decommissioned" %}
+    {% set classes = "bg-amber-50 text-amber-800 ring-amber-600/20" %}
+    {% set label = "Decommissioned" %}
+{% elif status == "in_transit" %}
+    {% set classes = "bg-yellow-50 text-yellow-800 ring-yellow-600/20" %}
+    {% set label = "In Transit" %}
+{% else %}
+    {% set classes = "bg-gray-50 text-gray-600 ring-gray-500/10" %}
+    {% set label = status | replace("_", " ") | title %}
+{% endif %}
+<span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset {{ classes }}">
+    {{ label }}
+</span>
+{% endmacro %}
+
+{% macro pagination(meta, base_url, extra_query="") %}
+{% if meta and meta.last_page > 1 %}
+{% set qs_prefix = ("&" ~ extra_query) if extra_query else "" %}
+<nav role="navigation" aria-label="Pagination Navigation" class="flex items-center justify-between border-t border-slate-200 px-4 py-3 sm:px-6">
+    <div class="flex flex-1 justify-between sm:hidden">
+        {% if meta.current_page > 1 %}
+        <a href="{{ base_url }}?page={{ meta.current_page - 1 }}{{ qs_prefix }}" class="relative inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Previous</a>
+        {% else %}
+        <span class="relative inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-400">Previous</span>
+        {% endif %}
+        {% if meta.current_page < meta.last_page %}
+        <a href="{{ base_url }}?page={{ meta.current_page + 1 }}{{ qs_prefix }}" class="relative ml-3 inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Next</a>
+        {% else %}
+        <span class="relative ml-3 inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-400">Next</span>
+        {% endif %}
+    </div>
+    <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+        <div>
+            <p class="text-xs text-slate-600">
+                Showing <span class="font-semibold text-slate-900">{{ meta.from or 0 }}</span> to <span class="font-semibold text-slate-900">{{ meta.to or 0 }}</span> of <span class="font-semibold text-slate-900">{{ meta.total }}</span> results
+            </p>
+        </div>
+        <div>
+            <span class="isolate inline-flex -space-x-px rounded-lg shadow-xs">
+                {% if meta.current_page > 1 %}
+                <a href="{{ base_url }}?page={{ meta.current_page - 1 }}{{ qs_prefix }}" class="relative inline-flex items-center rounded-l-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">&laquo;</a>
+                {% else %}
+                <span class="relative inline-flex items-center rounded-l-lg px-2.5 py-1.5 text-xs font-semibold text-slate-300 ring-1 ring-inset ring-slate-200">&laquo;</span>
+                {% endif %}
+                {% for p in range(1, meta.last_page + 1) %}
+                    {% if p == meta.current_page %}
+                    <span aria-current="page" class="relative z-10 inline-flex items-center bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white">{{ p }}</span>
+                    {% else %}
+                    <a href="{{ base_url }}?page={{ p }}{{ qs_prefix }}" class="relative inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if meta.current_page < meta.last_page %}
+                <a href="{{ base_url }}?page={{ meta.current_page + 1 }}{{ qs_prefix }}" class="relative inline-flex items-center rounded-r-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">&raquo;</a>
+                {% else %}
+                <span class="relative inline-flex items-center rounded-r-lg px-2.5 py-1.5 text-xs font-semibold text-slate-300 ring-1 ring-inset ring-slate-200">&raquo;</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</nav>
+{% endif %}
+{% endmacro %}

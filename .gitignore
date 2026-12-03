@@ -20,7 +20,12 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/target
 /vendor
+database/*.sqlite
+database/*.sqlite-*
+storage/app/public/products/*
+!storage/app/public/products/.gitkeep
 _ide_helper.php
 Homestead.json
 Homestead.yaml

@@ -1,0 +1,46 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6 pb-12">
+    <div>
+        <a href="{{ route('inventory.product', item.product_id) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">&larr; Back to Product Units</a>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1">Edit Hardware Asset</h1>
+    </div>
+
+    <form method="POST" action="{{ route('inventory.update_post', item.id) }}" class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        {{ csrf_field() }}
+        <div class="p-6 sm:p-8 space-y-5">
+            <div>
+                <label for="product_id" class="block text-xs font-bold text-slate-700 uppercase mb-2">Product Model</label>
+                <select name="product_id" id="product_id" required class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                    {% for p in products %}
+                    <option value="{{ p.id }}" {{ 'selected' if item.product_id == p.id else '' }}>{{ p.name }} ({{ p.sku }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="serial_number" class="block text-xs font-bold text-slate-700 uppercase mb-2">Serial Number</label>
+                <input type="text" name="serial_number" id="serial_number" required value="{{ old('serial_number', item.serial_number or '') }}" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono text-slate-900">
+            </div>
+            <div>
+                <label for="location_id" class="block text-xs font-bold text-slate-700 uppercase mb-2">Location</label>
+                <select name="location_id" id="location_id" required class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}" {{ 'selected' if item.location_id == loc.id else '' }}>{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if item.status == "on_loan" %}
+            <div>
+                <label for="extend_days" class="block text-xs font-bold text-slate-700 uppercase mb-2">Extend Loan Duration (Days)</label>
+                <input type="number" min="1" name="extend_days" id="extend_days" placeholder="Optional extension days" class="block w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900">
+            </div>
+            {% endif %}
+        </div>
+        <div class="p-4 sm:px-8 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+            <a href="{{ route('inventory.product', item.product_id) }}" class="rounded-xl bg-white border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</a>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 cursor-pointer">Update Asset</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

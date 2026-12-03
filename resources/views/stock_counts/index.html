@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="space-y-6 pb-12">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Cycle Counts & Physical Audits</h1>
+            <p class="mt-1 text-sm text-slate-500">Barcode-verified shelf audits and inventory reconciliation sessions.</p>
+        </div>
+        {% if ctx.auth_user and ctx.auth_user.can_warehouse %}
+        <a href="{{ route('stock-counts.create') }}" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-500">+ Start Stock Count</a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-xs font-bold uppercase text-slate-400">Total Sessions</p>
+            <p class="text-2xl font-black text-slate-900 mt-1">{{ total_sessions_count }}</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-xs font-bold uppercase text-amber-600">In Progress</p>
+            <p class="text-2xl font-black text-amber-700 mt-1">{{ in_progress_count }}</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs">
+            <p class="text-xs font-bold uppercase text-emerald-600">Completed</p>
+            <p class="text-2xl font-black text-emerald-700 mt-1">{{ completed_count }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-100">
+            <thead class="bg-slate-50/75">
+                <tr>
+                    <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Count #</th>
+                    <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Scope / Location</th>
+                    <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Status</th>
+                    <th class="py-3.5 px-4 text-left text-xs font-bold text-slate-500 uppercase">Started</th>
+                    <th class="py-3.5 pl-3 pr-6 text-right text-xs font-bold text-slate-500 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+                {% for sc in stock_counts %}
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-4 pl-6 pr-3 font-mono font-bold text-sm text-indigo-700">
+                        <a href="{{ route('stock-counts.show', sc.id) }}" class="hover:underline">{{ sc.count_number }}</a>
+                    </td>
+                    <td class="py-4 px-4 text-sm text-slate-800">{{ sc.location_name or "All Internal Locations" }}</td>
+                    <td class="py-4 px-4 text-xs font-bold uppercase">{{ sc.status | replace("_", " ") }}</td>
+                    <td class="py-4 px-4 text-xs text-slate-500">{{ sc.started_at or "-" }}</td>
+                    <td class="py-4 pl-3 pr-6 text-right">
+                        <a href="{{ route('stock-counts.show', sc.id) }}" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200">Open</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="py-12 text-center text-sm text-slate-400">No stock count sessions found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
