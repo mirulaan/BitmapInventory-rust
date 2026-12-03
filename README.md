@@ -5,72 +5,66 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Laravel-13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13" />
-  <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.4+" />
+  <img src="https://img.shields.io/badge/Rust-Edition%202024-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust Edition 2024" />
+  <img src="https://img.shields.io/badge/laravel--rust-0.1.5-FF2D20?style=for-the-badge" alt="laravel-rust" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Ready" />
-  <img src="https://img.shields.io/badge/Tests-76%20Passed-brightgreen?style=for-the-badge" alt="Tests" />
+  <img src="https://img.shields.io/badge/Docker-GHCR%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Ready" />
+  <img src="https://img.shields.io/badge/E2E_Tests-22%20Passed-brightgreen?style=for-the-badge" alt="Tests" />
 </p>
 
 ---
 
 ## Overview
 
-**BitmapInventory** is an end-to-end asset and inventory management application designed specifically for industrial vision systems, cameras, IPCs, networking hardware, and serialized enterprise equipment. 
+**BitmapInventory** is an end-to-end asset and inventory management application built in **Rust** (`laravel-rust` + Axum + MiniJinja + Tailwind CSS v4) for industrial vision systems, cameras, IPCs, networking hardware, serialized equipment, and bulk consumables.
 
-It covers complete hardware lifecycles—from procurement and warehouse receiving to field loan dispatching, client-site deployments, RMA repairs, cycle count reconciliation, and financial cost accounting.
+It covers complete hardware lifecycles—from procurement and warehouse receiving to field loan dispatching, bulk in-house project issuance, client-site deployments, RMA repairs, cycle count reconciliation, and financial cost accounting.
 
-> 📖 **User Manual**: For an in-depth operational walkthrough covering every role, workflow, and action, see the **[Operations Guide & User Manual](GUIDE.md)**.
+> **User Manual**: For an operational walkthrough covering roles and workflows, see [GUIDE.md](GUIDE.md).
 
 ---
 
 ## Key Features & Functional Modules
 
 ### 1. Hardware Lifecycle & Workflow Engine
-- **Stock-In & Serial Tracking**: Receive items with individual serial numbers, batch numbers, and purchase costs.
+- **Serialized & Bulk Tracking (`tracking_type`)**:
+  - **Serialized**: Receive and track individual units by unique serial number, batch number, and unit cost.
+  - **Bulk In-House**: Stock-in consumable/quantity-based items (auto-incrementing matching location/batch stock) and issue quantities to internal projects (`bulk_out` → `in_house_used`).
 - **Rack-to-Rack Transfers**: Move assets between internal warehouses, branches, floors, and specific racks.
-- **Client Loan Operations**: Dispatch equipment on loan to client sites with loan agreements, person-in-charge tracking, and return due dates.
-- **Early Warnings & Overdue Alerts**:
-  - 🟠 *Expiring Loan Warning*: Visual badges for loans due within 7 days.
-  - 🔴 *Overdue Alert*: Prominent alerts and indicators for overdue hardware.
-- **Convert to Sale**: Seamlessly transition items on loan into permanent client sales with customer & supplier PO references.
-- **Direct Sales**: Sell warehouse items directly to clients.
-- **Reservations**: Hold hardware for upcoming engineering projects and release when completed.
-- **RMA & Defective Repair**: Track hardware sent to suppliers for RMA repair and handle returns.
-- **Decommissioning**: Safely scrap obsolete or end-of-life hardware with audit logs.
+- **Client Loan Operations & Dashboard Watchlist**: Dispatch equipment on loan with loan agreements, PIC tracking, due dates, expiring/overdue alerts, and quick popup modals directly from the **Field Loan Watchlist** to **Extend**, **Return**, or **Convert to Sale**.
+- **Direct Sales & Reservations**: Sell warehouse items directly or reserve hardware for upcoming projects.
+- **RMA & Decommissioning**: Track defective hardware sent for supplier RMA repair and safely decommission obsolete equipment.
 
 ### 2. Procurement & Purchase Orders
-- **Purchase Order Management**: Create and track POs through status lifecycles (`Draft` → `Approved` → `Ordered` → `Received` → `Cancelled`).
-- **Auto-Draft from Low Stock**: Automatically draft new POs when catalog items fall below minimum stock thresholds.
-- **Receiving Workflow**: Convert ordered PO items directly into active serialized inventory items upon physical delivery.
+- **Purchase Order Management**: Create and track POs through `Draft` → `Approved` → `Ordered` → `Received` → `Cancelled`.
+- **Auto-Draft from Low Stock**: Automatically draft POs when catalog stock falls below `min_stock_level`.
+- **Receiving Workflow**: Convert ordered PO items directly into active warehouse stock.
 
 ### 3. Cycle Counts & Physical Stock Audits
-- **Barcode & Serial Scanning**: Perform physical warehouse counts by scanning serial numbers against registered stock.
-- **Discrepancy Calculation**: Automatically compute expected vs. counted variance.
-- **Reconciliation**: Finalize audits and adjust inventory state with an immutable audit ledger.
+- **Barcode & Serial Scanning**: Perform physical warehouse counts against registered stock.
+- **Discrepancy & Reconciliation**: Automatically compute expected vs. counted variance and reconcile with audit logging.
 
 ### 4. Financial Valuation & Cost Accounting
-- **Inventory Valuation Models**: Supports **FIFO** (First-In, First-Out), **LIFO** (Last-In, First-Out), and **Weighted Average** costing methods.
-- **COGS (Cost of Goods Sold)**: Real-time calculation of inventory value and sold goods expense.
-- **CSV Data Export**: Export valuation reports for finance and accounting audits.
+- **Inventory Valuation Models**: Supports **FIFO**, **LIFO**, and **Weighted Average** costing methods.
+- **COGS & CSV Export**: Real-time inventory valuation, COGS calculation, and UTF-8 BOM CSV exports.
 
 ### 5. Audit Trail & Ledger
-- **Complete Traceability**: Every transaction logs timestamps, user responsible, transaction type, source/destination locations, serial number, and reference documentation numbers.
-- **Advanced Filtering**: Filter by transaction type, search by model/brand/form number, and export filtered logs to CSV.
+- **Complete Traceability**: Logs timestamps, responsible user, transaction type (`stock_in`, `dispatch_loan`, `loan_return`, `convert_to_sale`, `direct_sale`, `bulk_out`, `transfer`, `rma`, etc.), locations, serial/quantity, and reference numbers.
+- **Filtering & CSV Export**: Filter by transaction type, location, or search across products/serials/forms and export to CSV.
 
 ### 6. Role-Based Access Control (RBAC)
 | Role | Identifier | Key Capabilities |
 | :--- | :--- | :--- |
 | **Super Admin** | `admin` | Full system access, user management, and superadmin password reset codes. |
 | **Warehouse Manager** | `warehouse` | Stock In, transfers, decommissioning, PO creation/receiving, stock counts, catalog management. |
-| **Field Engineer** | `engineer` | Loan dispatches, loan returns, sale conversions, direct sales, reservations, RMA. |
+| **Field Engineer** | `engineer` | Loan dispatches, loan extensions/returns, bulk project issuance, sale conversions, direct sales, reservations, RMA. |
 | **Auditor / Viewer** | `viewer` | Read-only access to dashboard, inventory, valuation, reports, and audit trail. |
 
 ---
 
 ## Default Demo Credentials
 
-When running the database seeders, the following pre-configured accounts are created:
+When `SEED_DATABASE=true` is enabled on startup, the following demo accounts are seeded:
 
 | Role | Username | Email | Password |
 | :--- | :--- | :--- | :--- |
@@ -81,87 +75,80 @@ When running the database seeders, the following pre-configured accounts are cre
 
 ---
 
-## Quick Start (Docker Deployment)
+## Quick Start (Docker / Portainer Deployment)
 
-BitmapInventory is fully containerized and production-ready with Docker Compose (includes Nginx, PHP 8.4-FPM, PostgreSQL connectivity, Redis, Supervisor, Queue Worker, and Scheduler):
+`docker-compose.yml` uses the prebuilt multi-stage image published to GitHub Container Registry (`ghcr.io/mirulaan/bitmapinventory-rust:latest`) alongside Redis:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/mirulaan/BitmapInventory.git
-cd BitmapInventory
+git clone https://github.com/mirulaan/BitmapInventory-rust.git
+cd BitmapInventory-rust
 
-# 2. Copy the Docker environment configuration
+# 2. Copy the Docker environment configuration and set DB_HOST / DB_PASSWORD
 cp .env.docker.example .env
 
-# 3. Build and launch all services in detached mode
-docker compose up -d --build
+# 3. Pull the prebuilt image and launch services
+docker compose pull
+docker compose up -d
 ```
 
-The application is now accessible at:
-- **Web Application**: [http://localhost:8000](http://localhost:8000)
-- **Health Check**: [http://localhost:8000/up](http://localhost:8000/up)
+- **Web Application**: [http://localhost:8626](http://localhost:8626)
+- **Health Check**: [http://localhost:8626/up](http://localhost:8626/up)
+- If `APP_KEY` is omitted, `docker/entrypoint.sh` automatically generates and persists one in `/app/storage/.app_key`.
 
-For full Docker configuration details, cloud deployments (AWS, Cloud Run, VPS), and development mounts, see [DOCKER.md](DOCKER.md).
+For full Docker and Portainer deployment details, see [DOCKER.md](DOCKER.md) and [DOCKER_DEPLOYMENT_GUIDE.md](DOCKER_DEPLOYMENT_GUIDE.md).
 
 ---
 
 ## Local Development Setup (Without Docker)
 
 ### Prerequisites
-- **PHP** >= 8.4 with extensions (`pdo_pgsql`, `pdo_sqlite`, `curl`, `mbstring`, `intl`, `gd`, `bcmath`, `zip`)
-- **Composer** >= 2.x
-- **Node.js** >= 20.x & **npm**
+- **Rust** (stable toolchain supporting Edition 2024) & **Cargo**
+- **Node.js** >= 22.x & **npm**
 
-### Step-by-Step Installation
+### Step-by-Step Setup
 
 ```bash
-# 1. Install PHP dependencies
-composer install
-
-# 2. Setup environment file & encryption key
-cp .env.example .env
-php artisan key:generate
-
-# 3. Run database migrations & seed demo scenarios
-php artisan migrate --seed
-
-# 4. Install npm packages and build frontend assets
+# 1. Build Tailwind CSS v4 / Vite frontend assets
 npm install
 npm run build
 
-# 5. Start the local development server
-php artisan serve
-```
-
-Run Vite for live front-end hot module reloading:
-```bash
-npm run dev
+# 2. Create a local SQLite database and run with migrations & demo seed data
+mkdir -p database && touch database/local.sqlite
+APP_ENV=local \
+APP_KEY="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" \
+DB_CONNECTION=sqlite \
+DATABASE_URL="sqlite://database/local.sqlite?mode=rwc" \
+SESSION_DRIVER=cookie \
+RUN_MIGRATIONS=true \
+SEED_DATABASE=true \
+PORT=8626 \
+cargo run --release
 ```
 
 ---
 
 ## Running Automated Tests
 
-BitmapInventory includes a comprehensive test suite covering authentication, RBAC authorization, inventory workflows, PO procurement, cycle counts, valuation, and catalog settings:
+All E2E test suites spin up an isolated HTTP server with an in-memory SQLite database:
 
 ```bash
-# Run all PHPUnit tests
-php artisan test
-```
+# Run clippy lints
+cargo clippy --all-targets -- -D warnings
 
-All 76 tests run against an in-memory SQLite database and execute in seconds.
+# Run all 22 E2E tests across phases 1–6
+cargo test --test e2e_phase1 --test e2e_phase2 --test e2e_phase3 --test e2e_phase4 --test e2e_phase5 --test e2e_phase6
+```
 
 ---
 
 ## Tech Stack & Architecture
 
-- **Backend Framework**: [Laravel 13](https://laravel.com) (PHP 8.4+)
-- **Frontend / UI**: Laravel Blade Components & [Tailwind CSS v4](https://tailwindcss.com) compiled with [Vite](https://vite.dev)
-- **Database**: PostgreSQL (`pgsql`) / SQLite (test suite & dev)
-- **Cache & Session & Queue**: Redis / In-memory / Database
-- **Process Supervisor**: Supervisord & PHP-FPM
-- **Web Server**: Nginx Alpine
-- **Containerization**: Multi-stage Dockerfile & Docker Compose
+- **Backend Framework**: [laravel-rust](https://crates.io/crates/laravel-rust) (`0.1.5`) + [Axum](https://github.com/tokio-rs/axum) + [Tokio](https://tokio.rs)
+- **Templating & UI**: MiniJinja templates + [Tailwind CSS v4](https://tailwindcss.com) + [Vite](https://vite.dev) + TomSelect
+- **Database**: PostgreSQL (production) / SQLite (local dev & E2E tests) via SQLx migrations
+- **Cache & Sessions**: Redis (production) / Cookie or Memory (local dev)
+- **Containerization & CI**: Multi-stage Alpine `Dockerfile`, GitHub Actions (`Rust CI` + `Build & Push Docker Image` to `ghcr.io`)
 
 ---
 
