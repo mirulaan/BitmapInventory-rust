@@ -7,22 +7,10 @@ COPY resources ./resources
 COPY vite.config.js ./
 RUN npm run build
 
-# Stage 2: Cargo Chef Base & Dependency Planner
-FROM rust:1.86-alpine AS chef
-RUN apk add --no-cache musl-dev pkgconfig openssl-dev \
-    && cargo install cargo-chef --locked
+# Stage 2: Rust Release Binary Build
+FROM rust:1-alpine AS rust-builder
+RUN apk add --no-cache musl-dev pkgconfig openssl-dev
 WORKDIR /app
-
-FROM chef AS planner
-COPY Cargo.toml Cargo.lock ./
-COPY src ./src
-COPY database ./database
-RUN cargo chef prepare --recipe-path recipe.json
-
-# Stage 3: Cached Dependency Compile + Release Binary Build
-FROM chef AS rust-builder
-COPY --from=planner /app/recipe.json recipe.json
-RUN cargo chef cook --release --locked --recipe-path recipe.json
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY database ./database
