@@ -92,6 +92,15 @@ pub fn build_production_builder(
     let app_env = std::env::var("APP_ENV").unwrap_or_else(|_| "production".to_string());
     let app_url = std::env::var("APP_URL").unwrap_or_else(|_| "http://localhost:8000".to_string());
     let session_driver = std::env::var("SESSION_DRIVER").unwrap_or_else(|_| "cookie".to_string());
+    let cache_store = std::env::var("CACHE_STORE").unwrap_or_else(|_| "memory".to_string());
+    let redis_url = std::env::var("REDIS_URL")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| {
+            let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
+            let port = std::env::var("REDIS_PORT").unwrap_or_else(|_| "6379".to_string());
+            format!("redis://{host}:{port}")
+        });
     let mut trusted_hosts: Vec<String> = Vec::new();
     if let Ok(extra) = std::env::var("TRUSTED_HOSTS") {
         let trimmed = extra.trim();
@@ -131,6 +140,8 @@ pub fn build_production_builder(
         .with_env("APP_ENV", &app_env)
         .with_env("APP_URL", &app_url)
         .with_env("SESSION_DRIVER", &session_driver)
+        .with_env("CACHE_STORE", &cache_store)
+        .with_env("REDIS_URL", &redis_url)
         .with_env("APP_KEY", app_key)
         .with_env("DB_CONNECTION", db_conn)
         .with_env("DATABASE_URL", database_url)

@@ -25,6 +25,7 @@ services:
       DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
       SESSION_DRIVER: "${SESSION_DRIVER:-redis}"
       CACHE_STORE: "${CACHE_STORE:-redis}"
+      REDIS_URL: "${REDIS_URL:-redis://redis:6379}"
       REDIS_HOST: redis
       REDIS_PORT: 6379
       RUN_MIGRATIONS: "${RUN_MIGRATIONS:-false}"
