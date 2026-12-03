@@ -1,10 +1,7 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: bitmap-inventory:latest
-    pull_policy: build
+    image: ghcr.io/mirulaan/bitmapinventory-rust:latest
+    pull_policy: always
     container_name: bitmap_inventory_app
     restart: unless-stopped
     ports:
