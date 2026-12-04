@@ -31,6 +31,8 @@ struct UpdateUserInput {
     #[serde(default)]
     password: Option<String>,
     #[serde(default)]
+    password_confirmation: Option<String>,
+    #[serde(default)]
     is_active: Option<String>,
 }
 
@@ -215,13 +217,13 @@ pub async fn update(
     Path(id): Path<i64>,
     request: Request,
 ) -> laravel::Result<Redirect> {
-    let _target = User::find_or_fail(id).await?;
+    let target = User::find_or_fail(id).await?;
     let input: UpdateUserInput = request.parse()?;
     let name = input.name.trim().to_string();
     let username = input.username.trim().to_lowercase();
     let email = input.email.trim().to_lowercase();
     let role = input.role.trim().to_string();
-    let is_active = parse_bool_flag(input.is_active.as_deref(), false);
+    let is_active = parse_bool_flag(input.is_active.as_deref(), target.is_active);
 
     if actor.id == id && !is_active {
         return Ok(Redirect::to(format!("/settings/users/{id}/edit"))
@@ -243,9 +245,14 @@ pub async fn update(
     }
     if let Some(ref pwd) = input.password
         && !pwd.is_empty()
-        && pwd.chars().count() < 6
     {
-        errs.add("password", "Password must be at least 6 characters.");
+        if pwd.chars().count() < 6 {
+            errs.add("password", "Password must be at least 6 characters.");
+        } else if let Some(ref conf) = input.password_confirmation
+            && conf != pwd
+        {
+            errs.add("password", "Password confirmation does not match.");
+        }
     }
     if !errs.is_empty() {
         return Ok(Redirect::to(format!("/settings/users/{id}/edit"))

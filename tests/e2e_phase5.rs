@@ -474,6 +474,38 @@ async fn e2e_phase5_hardening_bcrypt_serial_uniqueness_self_deactivation_and_err
         .await;
     assert!(still_active);
 
+    // 3b. Updating own admin password via edit form (without is_active) must succeed & preserve is_active
+    let self_pwd_update = admin_client
+        .post(format!(
+            "{}/settings/users/{admin_id}/update",
+            server.base_url
+        ))
+        .header("X-CSRF-Token", token.as_str())
+        .form(&[
+            ("name", "Super Administrator"),
+            ("username", "admin"),
+            ("email", "admin@bitmap.com"),
+            ("role", "admin"),
+            ("password", "newpass123"),
+            ("password_confirmation", "newpass123"),
+        ])
+        .send()
+        .await
+        .unwrap();
+    assert!(self_pwd_update.status().is_redirection());
+    let (still_active_after, pwd_ok) = server
+        .app
+        .scope(|| async move {
+            let u = User::find(admin_id).await.unwrap().unwrap();
+            (
+                u.is_active,
+                laravel::hash::check("newpass123", u.password.as_str()).await,
+            )
+        })
+        .await;
+    assert!(still_active_after);
+    assert!(pwd_ok);
+
     // 4. Branded HTML 403 vs JSON 403 for viewer on /settings/users
     let (viewer_client, _) = login_as(&server.base_url, "viewer", true).await;
     let html_403 = viewer_client
