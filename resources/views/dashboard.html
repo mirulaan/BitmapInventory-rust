@@ -162,18 +162,24 @@
                     <p class="text-sm font-bold text-slate-900">Catalog Models</p>
                     <p class="text-xs text-slate-400 mt-0.5">Manage SKUs & pricing</p>
                 </a>
+                {% if ctx.settings_access and ctx.settings_access.clients %}
                 <a href="{{ route('settings.clients.index') }}" class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all">
                     <p class="text-sm font-bold text-slate-900">Client Accounts</p>
                     <p class="text-xs text-slate-400 mt-0.5">Enterprise accounts</p>
                 </a>
+                {% endif %}
+                {% if ctx.settings_access and ctx.settings_access.locations %}
                 <a href="{{ route('settings.locations.index') }}" class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all">
                     <p class="text-sm font-bold text-slate-900">Locations & Sites</p>
                     <p class="text-xs text-slate-400 mt-0.5">Racks & field sites</p>
                 </a>
+                {% endif %}
+                {% if ctx.settings_access and ctx.settings_access.categories %}
                 <a href="{{ route('settings.categories.index') }}" class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all">
                     <p class="text-sm font-bold text-slate-900">Categories</p>
                     <p class="text-xs text-slate-400 mt-0.5">Hardware groupings</p>
                 </a>
+                {% endif %}
             </div>
         </div>
 

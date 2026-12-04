@@ -89,6 +89,7 @@
     {% set is_sc = route_is(ctx.current_route, "stock-counts.*") %}
     {% set is_valuation = route_is(ctx.current_route, "valuation.*") %}
     {% set is_audit = route_is(ctx.current_route, "audit.*") %}
+    {% set is_settings = route_is(ctx.current_route, "settings.*") %}
     {% set is_categories = route_is(ctx.current_route, "settings.categories.*") %}
     {% set is_brands = route_is(ctx.current_route, "settings.brands.*") %}
     {% set is_locations = route_is(ctx.current_route, "settings.locations.*") %}
@@ -166,27 +167,38 @@
                     Audit & Transfers
                 </a>
 
+                {% if ctx.auth_user and ctx.auth_user.is_admin %}
+                <p class="px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider pt-5 pb-2">Administration</p>
+                <a href="{{ route('settings.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_settings else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
+                    Settings &amp; Master Data
+                </a>
+                {% elif ctx.settings_access and ctx.settings_access.any_master_data %}
                 <p class="px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider pt-5 pb-2">Settings & Master Data</p>
-
+                {% if ctx.settings_access.categories %}
                 <a href="{{ route('settings.categories.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_categories else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Categories
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.brands %}
                 <a href="{{ route('settings.brands.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_brands else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Brands
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.locations %}
                 <a href="{{ route('settings.locations.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_locations else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Locations & Sites
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.clients %}
                 <a href="{{ route('settings.clients.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_clients else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Client Accounts
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.suppliers %}
                 <a href="{{ route('settings.suppliers.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_suppliers else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Suppliers
                 </a>
-                {% if ctx.auth_user and ctx.auth_user.is_admin %}
-                <a href="{{ route('settings.users.index') }}" onclick="toggleMobileNav(false)" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_users else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
-                    User Accounts
-                </a>
+                {% endif %}
                 {% endif %}
             </nav>
 
@@ -278,27 +290,38 @@
                     Audit & Transfers
                 </a>
 
+                {% if ctx.auth_user and ctx.auth_user.is_admin %}
+                <p class="px-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider pt-6 pb-2">Administration</p>
+                <a href="{{ route('settings.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_settings else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
+                    Settings &amp; Master Data
+                </a>
+                {% elif ctx.settings_access and ctx.settings_access.any_master_data %}
                 <p class="px-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider pt-6 pb-2">Settings & Master Data</p>
-
+                {% if ctx.settings_access.categories %}
                 <a href="{{ route('settings.categories.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_categories else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Categories
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.brands %}
                 <a href="{{ route('settings.brands.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_brands else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Brands
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.locations %}
                 <a href="{{ route('settings.locations.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_locations else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Locations & Sites
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.clients %}
                 <a href="{{ route('settings.clients.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_clients else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Client Accounts
                 </a>
+                {% endif %}
+                {% if ctx.settings_access.suppliers %}
                 <a href="{{ route('settings.suppliers.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_suppliers else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
                     Suppliers
                 </a>
-                {% if ctx.auth_user and ctx.auth_user.is_admin %}
-                <a href="{{ route('settings.users.index') }}" class="{{ 'bg-indigo-600 text-white shadow-sm' if is_users else 'text-slate-300 hover:bg-slate-800 hover:text-white' }} group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all">
-                    User Accounts
-                </a>
+                {% endif %}
                 {% endif %}
             </nav>
 

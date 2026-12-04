@@ -1,6 +1,7 @@
 use laravel::http::Request;
 use serde::Serialize;
 
+use crate::handlers::settings::overview::{SettingsAccessView, load_settings_visibility};
 use crate::models::User;
 
 #[derive(Debug, Clone, Serialize)]
@@ -33,6 +34,7 @@ pub struct ViewContext {
     pub csrf_token: String,
     pub flash: FlashMessages,
     pub db_driver: String,
+    pub settings_access: SettingsAccessView,
 }
 
 pub async fn build_view_context(request: &Request, current_route: &str) -> ViewContext {
@@ -98,6 +100,9 @@ pub async fn build_view_context(request: &Request, current_route: &str) -> ViewC
         _ => "SQLite Live".to_string(),
     };
 
+    let vis = load_settings_visibility().await;
+    let settings_access = vis.for_role(auth_user.as_ref().map(|u| u.role.as_str()));
+
     ViewContext {
         auth_user,
         current_route: current_route.to_string(),
@@ -105,6 +110,7 @@ pub async fn build_view_context(request: &Request, current_route: &str) -> ViewC
         csrf_token,
         flash,
         db_driver,
+        settings_access,
     }
 }
 
@@ -204,6 +210,8 @@ pub fn named_route(name: &str, id: Option<i64>) -> String {
         "products.update_post" => format!("/products/{id}/update"),
         "products.destroy" => format!("/products/{id}"),
         "products.destroy_post" => format!("/products/{id}/delete"),
+        "settings.index" => "/settings".to_string(),
+        "settings.permissions.update" => "/settings/permissions".to_string(),
         "settings.categories.index" => "/settings/categories".to_string(),
         "settings.categories.store" => "/settings/categories".to_string(),
         "settings.categories.edit" => format!("/settings/categories/{id}/edit"),

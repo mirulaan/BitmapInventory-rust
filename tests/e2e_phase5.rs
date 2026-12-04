@@ -670,3 +670,100 @@ async fn e2e_phase5_bulk_tracking_stock_in_and_issue_bulk() {
     assert_eq!(txns.len(), 1);
     assert_eq!(txns[0]["reference_number"], "Penang Line 4");
 }
+
+#[tokio::test]
+async fn e2e_phase5_admin_settings_hub_and_role_visibility() {
+    let server = spawn_phase5_server().await;
+    let (admin_client, admin_token) = login_as(&server.base_url, "admin", true).await;
+    let (wh_client, wh_token) = login_as(&server.base_url, "warehouse", true).await;
+    let (eng_client, _) = login_as(&server.base_url, "engineer", true).await;
+    let (viewer_client, _) = login_as(&server.base_url, "viewer", true).await;
+
+    // 1. Only admin can view /settings
+    let admin_settings = admin_client
+        .get(format!("{}/settings", server.base_url))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(admin_settings.status(), 200);
+    let admin_html = admin_settings.text().await.unwrap();
+    assert!(admin_html.contains("Settings &amp; Master Data") || admin_html.contains("Settings & Master Data"));
+    assert!(admin_html.contains("User Level Visibility Control"));
+
+    for client in [&wh_client, &eng_client, &viewer_client] {
+        let resp = client
+            .get(format!("{}/settings", server.base_url))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), 403);
+    }
+
+    // 2. Non-admin cannot update visibility permissions
+    let non_admin_post = wh_client
+        .post(format!("{}/settings/permissions", server.base_url))
+        .header("X-CSRF-Token", wh_token.as_str())
+        .form(&[("categories_warehouse", "1")])
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(non_admin_post.status(), 403);
+
+    // 3. Admin restricts locations to warehouse only (hiding from engineer and viewer)
+    let save_resp = admin_client
+        .post(format!("{}/settings/permissions", server.base_url))
+        .header("X-CSRF-Token", admin_token.as_str())
+        .form(&[
+            ("categories_warehouse", "1"),
+            ("brands_warehouse", "1"),
+            ("locations_warehouse", "1"),
+            ("clients_warehouse", "1"),
+            ("clients_engineer", "1"),
+            ("suppliers_warehouse", "1"),
+        ])
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(save_resp.status(), 200);
+
+    // 4. Engineer & viewer are now blocked from /settings/locations and don't see it in sidebar
+    for client in [&eng_client, &viewer_client] {
+        let loc_resp = client
+            .get(format!("{}/settings/locations", server.base_url))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(loc_resp.status(), 403);
+
+        let dash_html = client
+            .get(format!("{}/dashboard", server.base_url))
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap();
+        assert!(!dash_html.contains("/settings/locations"));
+        assert!(!dash_html.contains("href=\"/settings\""));
+    }
+
+    // 5. Warehouse & admin can still access /settings/locations
+    assert_eq!(
+        wh_client
+            .get(format!("{}/settings/locations", server.base_url))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    assert_eq!(
+        admin_client
+            .get(format!("{}/settings/locations", server.base_url))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+}

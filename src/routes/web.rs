@@ -154,77 +154,105 @@ pub fn register(route: &mut Router) {
 
         // Settings & Master Data
         route.prefix("/settings").group(|route| {
-            // Categories
-            route.get("/categories", settings::categories::index);
+            // Settings Hub & Role Visibility Matrix (Admin only)
             route
-                .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                .middleware(RequireRole::roles(ROLE_ADMIN_ONLY))
                 .group(|route| {
-                    route.post("/categories", settings::categories::store);
-                    route.get("/categories/{category}/edit", settings::categories::edit);
-                    route.put("/categories/{category}", settings::categories::update);
-                    route.post(
-                        "/categories/{category}/update",
-                        settings::categories::update,
-                    );
-                    route.delete("/categories/{category}", settings::categories::destroy);
-                    route.post(
-                        "/categories/{category}/delete",
-                        settings::categories::destroy,
-                    );
+                    route.get("/", settings::overview::index);
+                    route.post("/permissions", settings::overview::update_permissions);
+                });
+
+            // Categories
+            route
+                .middleware(settings::overview::RequireSettingsOption::new("categories"))
+                .group(|route| {
+                    route.get("/categories", settings::categories::index);
+                    route
+                        .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                        .group(|route| {
+                            route.post("/categories", settings::categories::store);
+                            route.get("/categories/{category}/edit", settings::categories::edit);
+                            route.put("/categories/{category}", settings::categories::update);
+                            route.post(
+                                "/categories/{category}/update",
+                                settings::categories::update,
+                            );
+                            route.delete("/categories/{category}", settings::categories::destroy);
+                            route.post(
+                                "/categories/{category}/delete",
+                                settings::categories::destroy,
+                            );
+                        });
                 });
 
             // Brands
-            route.get("/brands", settings::brands::index);
             route
-                .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                .middleware(settings::overview::RequireSettingsOption::new("brands"))
                 .group(|route| {
-                    route.post("/brands", settings::brands::store);
-                    route.get("/brands/{brand}/edit", settings::brands::edit);
-                    route.put("/brands/{brand}", settings::brands::update);
-                    route.post("/brands/{brand}/update", settings::brands::update);
-                    route.delete("/brands/{brand}", settings::brands::destroy);
-                    route.post("/brands/{brand}/delete", settings::brands::destroy);
+                    route.get("/brands", settings::brands::index);
+                    route
+                        .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                        .group(|route| {
+                            route.post("/brands", settings::brands::store);
+                            route.get("/brands/{brand}/edit", settings::brands::edit);
+                            route.put("/brands/{brand}", settings::brands::update);
+                            route.post("/brands/{brand}/update", settings::brands::update);
+                            route.delete("/brands/{brand}", settings::brands::destroy);
+                            route.post("/brands/{brand}/delete", settings::brands::destroy);
+                        });
                 });
 
             // Locations
-            route.get("/locations", settings::locations::index);
             route
-                .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                .middleware(settings::overview::RequireSettingsOption::new("locations"))
                 .group(|route| {
-                    route.get("/locations/create", settings::locations::create);
-                    route.post("/locations", settings::locations::store);
-                    route.get("/locations/{location}/edit", settings::locations::edit);
-                    route.put("/locations/{location}", settings::locations::update);
-                    route.post("/locations/{location}/update", settings::locations::update);
-                    route.delete("/locations/{location}", settings::locations::destroy);
-                    route.post("/locations/{location}/delete", settings::locations::destroy);
+                    route.get("/locations", settings::locations::index);
+                    route
+                        .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                        .group(|route| {
+                            route.get("/locations/create", settings::locations::create);
+                            route.post("/locations", settings::locations::store);
+                            route.get("/locations/{location}/edit", settings::locations::edit);
+                            route.put("/locations/{location}", settings::locations::update);
+                            route.post("/locations/{location}/update", settings::locations::update);
+                            route.delete("/locations/{location}", settings::locations::destroy);
+                            route.post("/locations/{location}/delete", settings::locations::destroy);
+                        });
                 });
 
             // Clients (admin, warehouse, engineer)
-            route.get("/clients", settings::clients::index);
             route
-                .middleware(RequireRole::roles(ROLE_FIELD_OPS))
+                .middleware(settings::overview::RequireSettingsOption::new("clients"))
                 .group(|route| {
-                    route.get("/clients/create", settings::clients::create);
-                    route.post("/clients", settings::clients::store);
-                    route.get("/clients/{client}/edit", settings::clients::edit);
-                    route.put("/clients/{client}", settings::clients::update);
-                    route.post("/clients/{client}/update", settings::clients::update);
-                    route.delete("/clients/{client}", settings::clients::destroy);
-                    route.post("/clients/{client}/delete", settings::clients::destroy);
+                    route.get("/clients", settings::clients::index);
+                    route
+                        .middleware(RequireRole::roles(ROLE_FIELD_OPS))
+                        .group(|route| {
+                            route.get("/clients/create", settings::clients::create);
+                            route.post("/clients", settings::clients::store);
+                            route.get("/clients/{client}/edit", settings::clients::edit);
+                            route.put("/clients/{client}", settings::clients::update);
+                            route.post("/clients/{client}/update", settings::clients::update);
+                            route.delete("/clients/{client}", settings::clients::destroy);
+                            route.post("/clients/{client}/delete", settings::clients::destroy);
+                        });
                 });
 
             // Suppliers
-            route.get("/suppliers", settings::suppliers::index);
             route
-                .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                .middleware(settings::overview::RequireSettingsOption::new("suppliers"))
                 .group(|route| {
-                    route.post("/suppliers", settings::suppliers::store);
-                    route.get("/suppliers/{supplier}/edit", settings::suppliers::edit);
-                    route.put("/suppliers/{supplier}", settings::suppliers::update);
-                    route.post("/suppliers/{supplier}/update", settings::suppliers::update);
-                    route.delete("/suppliers/{supplier}", settings::suppliers::destroy);
-                    route.post("/suppliers/{supplier}/delete", settings::suppliers::destroy);
+                    route.get("/suppliers", settings::suppliers::index);
+                    route
+                        .middleware(RequireRole::roles(ROLE_ADMIN_WAREHOUSE))
+                        .group(|route| {
+                            route.post("/suppliers", settings::suppliers::store);
+                            route.get("/suppliers/{supplier}/edit", settings::suppliers::edit);
+                            route.put("/suppliers/{supplier}", settings::suppliers::update);
+                            route.post("/suppliers/{supplier}/update", settings::suppliers::update);
+                            route.delete("/suppliers/{supplier}", settings::suppliers::destroy);
+                            route.post("/suppliers/{supplier}/delete", settings::suppliers::destroy);
+                        });
                 });
 
             // User Accounts & Password Reset Codes (Super Admin only)

@@ -1,0 +1,138 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<div class="space-y-8 pb-12">
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <span class="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 uppercase tracking-wider">Admin Only</span>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 mt-1.5">Settings & Master Data</h1>
+            <p class="mt-1 text-sm text-slate-500">Manage system master data modules and control which user levels can see each option.</p>
+        </div>
+    </div>
+
+    <!-- All Settings & Master Data Modules -->
+    <div>
+        <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Master Data & Administration Modules</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a href="{{ route('settings.categories.index') }}" class="group bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600">Categories</p>
+                    <p class="text-xs text-slate-500 mt-1">Product classification categories</p>
+                </div>
+                <span class="rounded-xl bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">{{ counts.categories }}</span>
+            </a>
+
+            <a href="{{ route('settings.brands.index') }}" class="group bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600">Brands & Manufacturers</p>
+                    <p class="text-xs text-slate-500 mt-1">Hardware OEMs and product brands</p>
+                </div>
+                <span class="rounded-xl bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">{{ counts.brands }}</span>
+            </a>
+
+            <a href="{{ route('settings.locations.index') }}" class="group bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600">Locations & Sites</p>
+                    <p class="text-xs text-slate-500 mt-1">Warehouses, racks, and client sites</p>
+                </div>
+                <span class="rounded-xl bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">{{ counts.locations }}</span>
+            </a>
+
+            <a href="{{ route('settings.clients.index') }}" class="group bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600">Client Accounts</p>
+                    <p class="text-xs text-slate-500 mt-1">Customers, loan recipients, and contacts</p>
+                </div>
+                <span class="rounded-xl bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">{{ counts.clients }}</span>
+            </a>
+
+            <a href="{{ route('settings.suppliers.index') }}" class="group bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600">Suppliers</p>
+                    <p class="text-xs text-slate-500 mt-1">Procurement vendors and RMA partners</p>
+                </div>
+                <span class="rounded-xl bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">{{ counts.suppliers }}</span>
+            </a>
+
+            <a href="{{ route('settings.users.index') }}" class="group bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all flex items-start justify-between">
+                <div>
+                    <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-600">User Accounts</p>
+                    <p class="text-xs text-slate-500 mt-1">Roles, account status, and reset codes</p>
+                </div>
+                <span class="rounded-xl bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-700">{{ counts.users }}</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Role Visibility Control -->
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+            <h2 class="text-base font-bold text-slate-900">User Level Visibility Control</h2>
+            <p class="text-xs text-slate-500 mt-1">Choose which user levels can see and open each Settings &amp; Master Data option. Only Admins can access this Settings page and User Accounts.</p>
+        </div>
+        <form method="POST" action="{{ route('settings.permissions.update') }}">
+            {{ csrf_field() }}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100">
+                    <thead class="bg-slate-50/75">
+                        <tr>
+                            <th class="py-3.5 pl-6 pr-3 text-left text-xs font-bold text-slate-500 uppercase">Settings Option</th>
+                            <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">Admin</th>
+                            <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">Warehouse</th>
+                            <th class="py-3.5 px-4 text-center text-xs font-bold text-slate-500 uppercase">Engineer</th>
+                            <th class="py-3.5 pl-4 pr-6 text-center text-xs font-bold text-slate-500 uppercase">Viewer</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white text-sm">
+                        <tr>
+                            <td class="py-4 pl-6 pr-3 font-semibold text-slate-900">Categories</td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" checked disabled class="rounded border-slate-300 text-indigo-600 opacity-60"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="categories_warehouse" value="1" {{ 'checked' if 'warehouse' in visibility.categories else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="categories_engineer" value="1" {{ 'checked' if 'engineer' in visibility.categories else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 pl-4 pr-6 text-center"><input type="checkbox" name="categories_viewer" value="1" {{ 'checked' if 'viewer' in visibility.categories else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 pl-6 pr-3 font-semibold text-slate-900">Brands &amp; Manufacturers</td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" checked disabled class="rounded border-slate-300 text-indigo-600 opacity-60"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="brands_warehouse" value="1" {{ 'checked' if 'warehouse' in visibility.brands else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="brands_engineer" value="1" {{ 'checked' if 'engineer' in visibility.brands else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 pl-4 pr-6 text-center"><input type="checkbox" name="brands_viewer" value="1" {{ 'checked' if 'viewer' in visibility.brands else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 pl-6 pr-3 font-semibold text-slate-900">Locations &amp; Sites</td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" checked disabled class="rounded border-slate-300 text-indigo-600 opacity-60"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="locations_warehouse" value="1" {{ 'checked' if 'warehouse' in visibility.locations else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="locations_engineer" value="1" {{ 'checked' if 'engineer' in visibility.locations else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 pl-4 pr-6 text-center"><input type="checkbox" name="locations_viewer" value="1" {{ 'checked' if 'viewer' in visibility.locations else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 pl-6 pr-3 font-semibold text-slate-900">Client Accounts</td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" checked disabled class="rounded border-slate-300 text-indigo-600 opacity-60"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="clients_warehouse" value="1" {{ 'checked' if 'warehouse' in visibility.clients else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="clients_engineer" value="1" {{ 'checked' if 'engineer' in visibility.clients else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 pl-4 pr-6 text-center"><input type="checkbox" name="clients_viewer" value="1" {{ 'checked' if 'viewer' in visibility.clients else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                        </tr>
+                        <tr>
+                            <td class="py-4 pl-6 pr-3 font-semibold text-slate-900">Suppliers</td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" checked disabled class="rounded border-slate-300 text-indigo-600 opacity-60"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="suppliers_warehouse" value="1" {{ 'checked' if 'warehouse' in visibility.suppliers else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" name="suppliers_engineer" value="1" {{ 'checked' if 'engineer' in visibility.suppliers else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                            <td class="py-4 pl-4 pr-6 text-center"><input type="checkbox" name="suppliers_viewer" value="1" {{ 'checked' if 'viewer' in visibility.suppliers else '' }} class="rounded border-slate-300 text-indigo-600 cursor-pointer"></td>
+                        </tr>
+                        <tr class="bg-slate-50/50">
+                            <td class="py-4 pl-6 pr-3 font-semibold text-slate-700">User Accounts &amp; Settings Hub</td>
+                            <td class="py-4 px-4 text-center"><input type="checkbox" checked disabled class="rounded border-slate-300 text-indigo-600 opacity-60"></td>
+                            <td class="py-4 px-4 text-center text-xs text-slate-400">Admin Only</td>
+                            <td class="py-4 px-4 text-center text-xs text-slate-400">Admin Only</td>
+                            <td class="py-4 pl-4 pr-6 text-center text-xs text-slate-400">Admin Only</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 sm:px-6 bg-slate-50/80 border-t border-slate-100 flex justify-end">
+                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 cursor-pointer">Save Visibility Permissions</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
