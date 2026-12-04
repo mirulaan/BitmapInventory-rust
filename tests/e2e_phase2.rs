@@ -112,7 +112,7 @@ async fn e2e_phase2_login_screen_and_authenticated_redirect() {
     let status = resp.status();
     let html = resp.text().await.unwrap();
     assert_eq!(status, 200, "GET /login failed with {status}: {html}");
-    assert!(html.contains("BITMAP.OS"));
+    assert!(html.contains("Bitmap Inventory"));
     assert!(html.contains("Sign In"));
     assert!(html.contains("Username"));
     assert!(html.contains("@admin"));
