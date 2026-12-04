@@ -687,7 +687,10 @@ async fn e2e_phase5_admin_settings_hub_and_role_visibility() {
         .unwrap();
     assert_eq!(admin_settings.status(), 200);
     let admin_html = admin_settings.text().await.unwrap();
-    assert!(admin_html.contains("Settings &amp; Master Data") || admin_html.contains("Settings & Master Data"));
+    assert!(
+        admin_html.contains("Settings &amp; Master Data")
+            || admin_html.contains("Settings & Master Data")
+    );
     assert!(admin_html.contains("User Level Visibility Control"));
 
     for client in [&wh_client, &eng_client, &viewer_client] {

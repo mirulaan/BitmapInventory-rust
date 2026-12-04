@@ -1,7 +1,7 @@
-use std::collections::HashMap;
 use laravel::db;
 use laravel::http::{IntoResponse, Middleware, Next, Redirect, Request, Response};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 use crate::handlers::view_context::build_view_context;
 use crate::models::User;
@@ -209,7 +209,10 @@ fn collect_roles(form: &HashMap<String, String>, prefix: &str) -> Vec<String> {
     let mut out = vec!["admin".to_string()];
     for role in ["warehouse", "engineer", "viewer"] {
         let key = format!("{prefix}_{role}");
-        if form.get(&key).is_some_and(|v| matches!(v.as_str(), "1" | "true" | "on")) {
+        if form
+            .get(&key)
+            .is_some_and(|v| matches!(v.as_str(), "1" | "true" | "on"))
+        {
             out.push(role.to_string());
         }
     }

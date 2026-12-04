@@ -216,7 +216,8 @@ pub fn register(route: &mut Router) {
                             route.put("/locations/{location}", settings::locations::update);
                             route.post("/locations/{location}/update", settings::locations::update);
                             route.delete("/locations/{location}", settings::locations::destroy);
-                            route.post("/locations/{location}/delete", settings::locations::destroy);
+                            route
+                                .post("/locations/{location}/delete", settings::locations::destroy);
                         });
                 });
 
@@ -251,7 +252,8 @@ pub fn register(route: &mut Router) {
                             route.put("/suppliers/{supplier}", settings::suppliers::update);
                             route.post("/suppliers/{supplier}/update", settings::suppliers::update);
                             route.delete("/suppliers/{supplier}", settings::suppliers::destroy);
-                            route.post("/suppliers/{supplier}/delete", settings::suppliers::destroy);
+                            route
+                                .post("/suppliers/{supplier}/delete", settings::suppliers::destroy);
                         });
                 });
 
