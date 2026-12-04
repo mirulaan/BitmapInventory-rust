@@ -56,10 +56,18 @@ pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Redire
         ));
     }
 
-    let user = User::query()
-        .filter(User::username.eq(username))
-        .first()
-        .await?;
+    let login_id = username.to_lowercase();
+    let user = if let Some(row) = db::query!(
+        "SELECT id FROM users WHERE LOWER(username) = {login_id} OR LOWER(email) = {login_id} LIMIT 1"
+    )
+    .select_one()
+    .await?
+    {
+        let uid: i64 = row.try_get("id")?;
+        User::find(uid).await?
+    } else {
+        None
+    };
 
     if let Some(ref u) = user
         && !u.is_active
