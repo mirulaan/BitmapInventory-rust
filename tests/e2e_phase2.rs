@@ -115,10 +115,10 @@ async fn e2e_phase2_login_screen_and_authenticated_redirect() {
     assert!(html.contains("Bitmap Inventory"));
     assert!(html.contains("Sign In"));
     assert!(html.contains("Username"));
-    assert!(html.contains("@admin"));
-    assert!(html.contains("@warehouse"));
-    assert!(html.contains("@engineer"));
-    assert!(html.contains("@viewer"));
+    assert!(html.contains("@demo_admin"));
+    assert!(html.contains("@demo_warehouse"));
+    assert!(html.contains("@demo_engineer"));
+    assert!(html.contains("@demo_viewer"));
 
     // Log in with redirect-following client, then check guest routes redirect to /dashboard
     let authed_client = http_client(true);

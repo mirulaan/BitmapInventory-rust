@@ -79,7 +79,7 @@ async fn login_admin(base_url: &str) -> (HttpClient, String) {
         .await
         .unwrap();
     assert!(login_html.contains("BITMAP"));
-    assert!(login_html.contains("fillCreds('admin')"));
+    assert!(login_html.contains("fillCreds('demo_admin')"));
     assert!(
         login_html.contains("/build/assets/app-") || login_html.contains("resources/css/app.css")
     );

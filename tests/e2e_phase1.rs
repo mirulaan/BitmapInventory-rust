@@ -115,7 +115,7 @@ async fn e2e_phase1_database_seeder_and_idempotency() {
             DatabaseSeeder::run().await.expect("second seed failed");
 
             let users = User::query().get().await.unwrap();
-            assert_eq!(users.len(), 5);
+            assert_eq!(users.len(), 9);
             let admin = users
                 .iter()
                 .find(|u| u.username.as_deref() == Some("admin"))

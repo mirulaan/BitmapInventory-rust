@@ -5,6 +5,7 @@ use laravel::http::{IntoResponse, Redirect, Request, Response};
 use laravel::validation::InvalidInput;
 use subtle::ConstantTimeEq;
 
+use crate::handlers::settings::overview::{is_demo_accounts_enabled, is_demo_username};
 use crate::models::User;
 
 #[laravel::input]
@@ -29,7 +30,12 @@ pub async fn show_login(auth: Auth<User>) -> laravel::Result<Response> {
     if auth.check().await? {
         return Ok(Redirect::to("/dashboard").into_response());
     }
-    Ok(laravel::view("auth.login", ()).into_response())
+    let demo_enabled = is_demo_accounts_enabled().await;
+    Ok(laravel::view(
+        "auth.login",
+        serde_json::json!({ "demo_enabled": demo_enabled }),
+    )
+    .into_response())
 }
 
 pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Redirect> {
@@ -38,6 +44,15 @@ pub async fn login(auth: Auth<User>, request: Request) -> laravel::Result<Redire
     if username.is_empty() || input.password.as_str().is_empty() {
         return Ok(Redirect::to("/login").with_input(&request).with_errors(
             InvalidInput::new().with("username", "Username and password are required."),
+        ));
+    }
+
+    if is_demo_username(username) && !is_demo_accounts_enabled().await {
+        return Ok(Redirect::to("/login").with_input(&request).with_errors(
+            InvalidInput::new().with(
+                "username",
+                "Demo accounts are currently disabled by the administrator.",
+            ),
         ));
     }
 

@@ -212,6 +212,7 @@ pub fn named_route(name: &str, id: Option<i64>) -> String {
         "products.destroy_post" => format!("/products/{id}/delete"),
         "settings.index" => "/settings".to_string(),
         "settings.permissions.update" => "/settings/permissions".to_string(),
+        "settings.demo_accounts.toggle" => "/settings/demo-accounts".to_string(),
         "settings.categories.index" => "/settings/categories".to_string(),
         "settings.categories.store" => "/settings/categories".to_string(),
         "settings.categories.edit" => format!("/settings/categories/{id}/edit"),

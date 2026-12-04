@@ -770,3 +770,98 @@ async fn e2e_phase5_admin_settings_hub_and_role_visibility() {
         200
     );
 }
+
+#[tokio::test]
+async fn e2e_phase5_demo_accounts_login_and_settings_toggle() {
+    let server = spawn_phase5_server().await;
+    let (admin_client, admin_token) = login_as(&server.base_url, "admin", true).await;
+
+    // 1. Demo accounts shown on /login by default and demo_admin can log in
+    let anon = reqwest::Client::builder()
+        .cookie_store(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let login_page = anon
+        .get(format!("{}/login", server.base_url))
+        .send()
+        .await
+        .unwrap()
+        .text()
+        .await
+        .unwrap();
+    assert!(login_page.contains("demo_admin"));
+    assert!(login_page.contains("demo_warehouse"));
+    assert!(login_page.contains("demo_engineer"));
+    assert!(login_page.contains("demo_viewer"));
+
+    let (demo_client, _) = login_as(&server.base_url, "demo_admin", true).await;
+    assert_eq!(
+        demo_client
+            .get(format!("{}/dashboard", server.base_url))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+
+    // 2. Disable demo accounts via /settings/demo-accounts
+    let disable_resp = admin_client
+        .post(format!("{}/settings/demo-accounts", server.base_url))
+        .header("X-CSRF-Token", admin_token.as_str())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(disable_resp.status(), 200);
+
+    let login_page_disabled = anon
+        .get(format!("{}/login", server.base_url))
+        .send()
+        .await
+        .unwrap()
+        .text()
+        .await
+        .unwrap();
+    assert!(!login_page_disabled.contains("@demo_admin"));
+
+    // 3. Demo login attempt is rejected while disabled
+    let login_tok = extract_csrf_token(&login_page_disabled);
+    let blocked_login = anon
+        .post(format!("{}/login", server.base_url))
+        .header("X-CSRF-Token", login_tok)
+        .form(&[("username", "demo_admin"), ("password", "password")])
+        .send()
+        .await
+        .unwrap();
+    assert!(blocked_login.status().is_redirection());
+    assert_eq!(
+        blocked_login
+            .headers()
+            .get("location")
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        "/login"
+    );
+
+    // 4. Re-enable demo accounts
+    let enable_resp = admin_client
+        .post(format!("{}/settings/demo-accounts", server.base_url))
+        .header("X-CSRF-Token", admin_token.as_str())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(enable_resp.status(), 200);
+
+    let (demo_client_again, _) = login_as(&server.base_url, "demo_admin", true).await;
+    assert_eq!(
+        demo_client_again
+            .get(format!("{}/dashboard", server.base_url))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+}

@@ -62,7 +62,7 @@
                             </div>
                             <input id="username" name="username" type="text" autocomplete="username" required autofocus
                                 value="{{ old('username', '') }}"
-                                placeholder="e.g. admin"
+                                placeholder="e.g. demo_admin"
                                 class="block w-full rounded-xl border border-slate-700/80 bg-slate-950/60 pl-9 pr-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all">
                         </div>
                     </div>
@@ -104,45 +104,47 @@
                     </div>
                 </form>
 
+                {% if demo_enabled %}
                 <div class="mt-8 pt-6 border-t border-slate-800">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
                         Quick Demo Accounts (Password: <code class="text-indigo-400 font-mono">password</code>)
                     </p>
                     <div class="grid grid-cols-2 gap-2 text-xs">
-                        <button type="button" onclick="fillCreds('admin')"
+                        <button type="button" onclick="fillCreds('demo_admin')"
                             class="p-2.5 text-left rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/50 transition-all group cursor-pointer">
                             <div class="font-bold text-slate-200 group-hover:text-indigo-400 flex items-center justify-between">
-                                <span>Super Admin</span>
+                                <span>Demo Admin</span>
                                 <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
                             </div>
-                            <div class="text-[10px] text-slate-400 truncate">@admin</div>
+                            <div class="text-[10px] text-slate-400 truncate">@demo_admin</div>
                         </button>
-                        <button type="button" onclick="fillCreds('warehouse')"
+                        <button type="button" onclick="fillCreds('demo_warehouse')"
                             class="p-2.5 text-left rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/50 transition-all group cursor-pointer">
                             <div class="font-bold text-slate-200 group-hover:text-amber-400 flex items-center justify-between">
-                                <span>Warehouse</span>
+                                <span>Demo Warehouse</span>
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                             </div>
-                            <div class="text-[10px] text-slate-400 truncate">@warehouse</div>
+                            <div class="text-[10px] text-slate-400 truncate">@demo_warehouse</div>
                         </button>
-                        <button type="button" onclick="fillCreds('engineer')"
+                        <button type="button" onclick="fillCreds('demo_engineer')"
                             class="p-2.5 text-left rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-sky-500/50 transition-all group cursor-pointer">
                             <div class="font-bold text-slate-200 group-hover:text-sky-400 flex items-center justify-between">
-                                <span>Field Engineer</span>
+                                <span>Demo Engineer</span>
                                 <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
                             </div>
-                            <div class="text-[10px] text-slate-400 truncate">@engineer</div>
+                            <div class="text-[10px] text-slate-400 truncate">@demo_engineer</div>
                         </button>
-                        <button type="button" onclick="fillCreds('viewer')"
+                        <button type="button" onclick="fillCreds('demo_viewer')"
                             class="p-2.5 text-left rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-emerald-500/50 transition-all group cursor-pointer">
                             <div class="font-bold text-slate-200 group-hover:text-emerald-400 flex items-center justify-between">
-                                <span>Auditor/Viewer</span>
+                                <span>Demo Viewer</span>
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             </div>
-                            <div class="text-[10px] text-slate-400 truncate">@viewer</div>
+                            <div class="text-[10px] text-slate-400 truncate">@demo_viewer</div>
                         </button>
                     </div>
                 </div>
+                {% endif %}
             </div>
 
             <p class="mt-6 text-center text-xs text-slate-500">

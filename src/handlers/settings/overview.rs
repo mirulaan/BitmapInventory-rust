@@ -7,6 +7,32 @@ use crate::handlers::view_context::build_view_context;
 use crate::models::User;
 
 const SETTINGS_KEY: &str = "settings_visibility";
+const DEMO_KEY: &str = "demo_accounts_enabled";
+pub const DEMO_USERNAMES: [&str; 4] = [
+    "demo_admin",
+    "demo_warehouse",
+    "demo_engineer",
+    "demo_viewer",
+];
+
+#[must_use]
+pub fn is_demo_username(username: &str) -> bool {
+    DEMO_USERNAMES.contains(&username)
+}
+
+pub async fn is_demo_accounts_enabled() -> bool {
+    let row = match db::query!("SELECT value FROM app_settings WHERE key = {DEMO_KEY} LIMIT 1")
+        .select_one()
+        .await
+    {
+        Ok(Some(r)) => r,
+        _ => return true,
+    };
+    !matches!(
+        row.try_get::<String>("value").ok().as_deref(),
+        Some("false" | "0" | "off")
+    )
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SettingsVisibility {
@@ -144,6 +170,7 @@ impl Middleware for RequireSettingsOption {
 
 pub async fn index(request: Request) -> laravel::Result<Response> {
     let vis = load_settings_visibility().await;
+    let demo_enabled = is_demo_accounts_enabled().await;
 
     let counts_row = db::query!(
         "SELECT
@@ -174,6 +201,7 @@ pub async fn index(request: Request) -> laravel::Result<Response> {
     if request.wants_json() {
         return Ok(axum::Json(serde_json::json!({
             "visibility": vis,
+            "demo_enabled": demo_enabled,
             "counts": {
                 "categories": categories_cnt,
                 "brands": brands_cnt,
@@ -192,6 +220,7 @@ pub async fn index(request: Request) -> laravel::Result<Response> {
         serde_json::json!({
             "ctx": ctx,
             "visibility": vis,
+            "demo_enabled": demo_enabled,
             "counts": {
                 "categories": categories_cnt,
                 "brands": brands_cnt,
@@ -255,4 +284,43 @@ pub async fn update_permissions(request: Request) -> laravel::Result<Redirect> {
         "success",
         "Settings visibility permissions updated successfully.",
     ))
+}
+
+pub async fn toggle_demo_accounts(_request: Request) -> laravel::Result<Redirect> {
+    let next_enabled = !is_demo_accounts_enabled().await;
+    let val = if next_enabled { "true" } else { "false" };
+    let now = laravel::now();
+
+    let exists = db::query!("SELECT key FROM app_settings WHERE key = {DEMO_KEY} LIMIT 1")
+        .select_one()
+        .await?
+        .is_some();
+
+    if exists {
+        db::query!(
+            "UPDATE app_settings SET value = {val}, updated_at = {now} WHERE key = {DEMO_KEY}"
+        )
+        .update()
+        .await?;
+    } else {
+        db::query!(
+            "INSERT INTO app_settings (key, value, updated_at) VALUES ({DEMO_KEY}, {val}, {now})"
+        )
+        .insert()
+        .await?;
+    }
+
+    db::query!(
+        "UPDATE users SET is_active = {next_enabled}, updated_at = {now}
+         WHERE username IN ('demo_admin', 'demo_warehouse', 'demo_engineer', 'demo_viewer')"
+    )
+    .update()
+    .await?;
+
+    let msg = if next_enabled {
+        "Demo accounts enabled and visible on the login page."
+    } else {
+        "Demo accounts disabled and hidden from the login page."
+    };
+    Ok(Redirect::to("/settings").with("success", msg))
 }

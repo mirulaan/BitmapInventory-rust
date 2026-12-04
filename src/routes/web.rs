@@ -160,6 +160,7 @@ pub fn register(route: &mut Router) {
                 .group(|route| {
                     route.get("/", settings::overview::index);
                     route.post("/permissions", settings::overview::update_permissions);
+                    route.post("/demo-accounts", settings::overview::toggle_demo_accounts);
                 });
 
             // Categories

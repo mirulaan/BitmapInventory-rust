@@ -26,13 +26,17 @@ impl DatabaseSeeder {
             db::query!(tx, "DELETE FROM suppliers").delete().await?;
             db::query!(tx, "DELETE FROM users").delete().await?;
 
-            // 2. Seed 5 system users across 4 roles
+            // 2. Seed system users and demo accounts across 4 roles
             let users = [
                 ("Super Administrator", "admin", "admin@bitmap.com", "admin"),
                 ("Warehouse Manager", "warehouse", "warehouse@bitmap.com", "warehouse"),
                 ("Field Engineer", "engineer", "engineer@bitmap.com", "engineer"),
                 ("Auditor / Viewer", "viewer", "viewer@bitmap.com", "viewer"),
                 ("System Admin", "admin_legacy", "admin@example.com", "admin"),
+                ("Demo Admin", "demo_admin", "demo_admin@bitmap.com", "admin"),
+                ("Demo Warehouse", "demo_warehouse", "demo_warehouse@bitmap.com", "warehouse"),
+                ("Demo Engineer", "demo_engineer", "demo_engineer@bitmap.com", "engineer"),
+                ("Demo Viewer", "demo_viewer", "demo_viewer@bitmap.com", "viewer"),
             ];
             for (name, username, email, role) in users {
                 db::query!(
