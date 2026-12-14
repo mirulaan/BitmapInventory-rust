@@ -201,7 +201,7 @@ docker run -d \
   -e APP_KEY=base64:YOUR_32_BYTE_BASE64_KEY \
   -e APP_URL=http://your-server-ip:8000 \
   -e DB_CONNECTION=pgsql \
-  -e DB_HOST=192.168.100.4 \
+  -e DB_HOST=your-db-host \
   -e DB_PORT=5432 \
   -e DB_DATABASE=mydb \
   -e DB_USERNAME=postgres \
@@ -271,11 +271,11 @@ Features in development mode:
 | `APP_DEBUG` | `false` | Enable detailed stack traces (set `false` in production) |
 | `APP_URL` | `http://localhost:8000` | Canonical application base URL |
 | `DB_CONNECTION` | `pgsql` | Database driver (`pgsql`, `sqlite`, `mysql`) |
-| `DB_HOST` | `192.168.100.4` | Database server address |
+| `DB_HOST` | `your-db-host` | Database server address |
 | `DB_PORT` | `5432` | Database server port |
 | `DB_DATABASE` | `mydb` | Database name |
 | `DB_USERNAME` | `postgres` | Database username |
-| `DB_PASSWORD` | `Abitabit9898` | Database user password |
+| `DB_PASSWORD` | `your_password` | Database user password |
 | `REDIS_HOST` | `redis` | Redis hostname or IP |
 | `REDIS_PORT` | `6379` | Redis port |
 | `CACHE_STORE` | `redis` | Cache backend driver |
@@ -343,7 +343,7 @@ docker compose down -v
 - Verify host authentication permissions in `pg_hba.conf` allow connections from the Docker subnet (`172.x.x.x`).
 - Test database connectivity from inside the container:
   ```bash
-  docker compose exec app php -r "new PDO('pgsql:host=192.168.100.4;port=5432;dbname=mydb', 'postgres', 'Abitabit9898'); echo 'Connected successfully';"
+  docker compose exec app php -r "new PDO('pgsql:host=your-db-host;port=5432;dbname=mydb', 'postgres', 'your_password'); echo 'Connected successfully';"
   ```
 
 ### Q3: Storage or Cache Permission Errors

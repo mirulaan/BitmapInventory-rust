@@ -54,6 +54,31 @@ impl DatabaseSeeder {
                 .ok_or_else(|| laravel::Error::msg("seeded admin user missing"))?;
             let admin_id: i64 = admin_row.try_get("id")?;
 
+            // Demo accounts exist in this seeded dataset, so enable them explicitly
+            // (the app fails closed and hides them unless this setting is 'true').
+            let setting_exists = db::query!(
+                tx,
+                "SELECT key FROM app_settings WHERE key = 'demo_accounts_enabled' LIMIT 1"
+            )
+            .select_one()
+            .await?
+            .is_some();
+            if setting_exists {
+                db::query!(
+                    tx,
+                    "UPDATE app_settings SET value = 'true', updated_at = {now} WHERE key = 'demo_accounts_enabled'"
+                )
+                .update()
+                .await?;
+            } else {
+                db::query!(
+                    tx,
+                    "INSERT INTO app_settings (key, value, updated_at) VALUES ('demo_accounts_enabled', 'true', {now})"
+                )
+                .insert()
+                .await?;
+            }
+
             // 3. Categories & Brands
             for cat in ["Camera", "IPC", "Network Switch"] {
                 db::query!(

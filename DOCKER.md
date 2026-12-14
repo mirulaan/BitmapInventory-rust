@@ -54,7 +54,7 @@ Healthcheck endpoint:
 
 ## 2. Docker Compose Services
 
-The `docker-compose.yml` file configures the core services connecting to your PostgreSQL database (`192.168.100.4:5432`):
+The `docker-compose.yml` file configures the core services connecting to your PostgreSQL database (`your-db-host:5432`):
 
 | Service | Container Name | Description | Port |
 | :--- | :--- | :--- | :--- |
@@ -114,11 +114,11 @@ docker run -d \
   -e APP_ENV=production \
   -e APP_KEY=base64:YOUR_GENERATED_APP_KEY \
   -e DB_CONNECTION=pgsql \
-  -e DB_HOST=192.168.100.4 \
+  -e DB_HOST=your-db-host \
   -e DB_PORT=5432 \
   -e DB_DATABASE=mydb \
   -e DB_USERNAME=postgres \
-  -e DB_PASSWORD=Abitabit9898 \
+  -e DB_PASSWORD=your_password \
   -e RUN_MIGRATIONS=true \
   your-registry/bitmap-inventory:latest
 ```

@@ -26,11 +26,12 @@ pub async fn is_demo_accounts_enabled() -> bool {
         .await
     {
         Ok(Some(r)) => r,
-        _ => return true,
+        // Fail closed: demo accounts are only usable when explicitly enabled.
+        _ => return false,
     };
-    !matches!(
+    matches!(
         row.try_get::<String>("value").ok().as_deref(),
-        Some("false" | "0" | "off")
+        Some("true" | "1" | "on")
     )
 }
 
